@@ -273,6 +273,10 @@
             <i data-lucide="file-sliders" class="w-4 h-4"></i>
             <span>Presentations</span>
           </button>
+          <button type="button" data-tab="papers" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            <span>Question Papers</span>
+          </button>
           <button type="button" data-tab="plans" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
             <i data-lucide="clipboard-check" class="w-4 h-4"></i>
             <span>Improvement Plans</span>
@@ -293,7 +297,7 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
       <!-- KPI Summary Row -->
-      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
             <p class="text-xs font-medium text-slate-500">Seminars Held</p>
@@ -307,6 +311,13 @@
             <p id="statPresentations" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center"><i data-lucide="presentation" class="w-5 h-5"></i></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Question Papers</p>
+            <p id="statPapers" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center"><i data-lucide="file-text" class="w-5 h-5"></i></div>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
@@ -361,6 +372,45 @@
           </button>
         </div>
         <div id="presentationsList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB: QUESTION PAPERS (CLASS-WISE) -->
+      <section id="tab-papers" class="tab-panel hidden space-y-4 fade-in">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <div class="relative flex-1 min-w-[200px] max-w-xs">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="paperSearch" placeholder="Search title, school, teacher..."
+                class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            </div>
+            <select id="paperClassFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="">All Classes</option>
+              <option value="6">Class 6</option>
+              <option value="7">Class 7</option>
+              <option value="8">Class 8</option>
+              <option value="9">Class 9</option>
+              <option value="10">Class 10</option>
+              <option value="11">Class 11</option>
+              <option value="12">Class 12</option>
+            </select>
+            <select id="paperExamFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="">All Exam Types</option>
+              <option value="Unit Test">Unit Test</option>
+              <option value="Periodic Test">Periodic Test</option>
+              <option value="Half Yearly">Half Yearly</option>
+              <option value="Pre-Board">Pre-Board</option>
+              <option value="Annual Exam">Annual Exam</option>
+              <option value="Sample Paper">Sample Paper</option>
+              <option value="Worksheet / Practical">Worksheet / Practical</option>
+            </select>
+          </div>
+          <button type="button" id="openPaperModalBtn"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shadow-sm transition shrink-0">
+            <i data-lucide="file-up" class="w-4 h-4"></i>
+            <span>Upload Question Paper</span>
+          </button>
+        </div>
+        <div id="papersList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
       </section>
 
       <!-- TAB 3: IMPROVEMENT PLANS -->
@@ -582,6 +632,110 @@
     </div>
   </div>
 
+  <!-- Modal: Upload Question Paper -->
+  <div id="paperModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">Upload Class-wise Question Paper</h3>
+        <button type="button" data-close-modal="paperModal" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="paperForm" class="p-5 space-y-3.5 overflow-y-auto custom-scroll">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Paper Title</label>
+          <input type="text" id="paperTitle" required placeholder="e.g. Class 10 Science Pre-Board I (2026-27)"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Class</label>
+            <select id="paperClass" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="6">Class 6</option>
+              <option value="7">Class 7</option>
+              <option value="8">Class 8</option>
+              <option value="9">Class 9</option>
+              <option value="10" selected>Class 10</option>
+              <option value="11">Class 11</option>
+              <option value="12">Class 12</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
+            <input type="text" id="paperSubject" required placeholder="e.g. Science, Physics, Chemistry"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Exam Type</label>
+            <select id="paperExamType" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Unit Test">Unit Test</option>
+              <option value="Periodic Test">Periodic Test</option>
+              <option value="Half Yearly">Half Yearly</option>
+              <option value="Pre-Board">Pre-Board</option>
+              <option value="Annual Exam">Annual Exam</option>
+              <option value="Sample Paper">Sample Paper</option>
+              <option value="Worksheet / Practical">Worksheet / Practical</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Set / Code</label>
+            <input type="text" id="paperSet" value="Set A" placeholder="e.g. Set A / Series 1"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Max Marks</label>
+            <input type="number" id="paperMarks" min="1" placeholder="e.g. 80"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Duration</label>
+            <input type="text" id="paperDuration" placeholder="e.g. 3 Hours / 45 Mins"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+          <input type="checkbox" id="paperAnswerKey" class="rounded text-teal-700" />
+          Includes Answer Key / Marking Scheme
+        </label>
+
+        <!-- Upload Method Switcher -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center gap-4 text-xs font-semibold">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="paperUploadMode" value="file" checked class="text-teal-700" />
+              Direct Upload to Drive (Max 15 MB)
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="paperUploadMode" value="link" class="text-teal-700" />
+              Paste Drive Link
+            </label>
+          </div>
+          <div id="paperFileBox">
+            <input type="file" id="paperFileInput" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg"
+              class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-100 file:text-teal-800 hover:file:bg-teal-200" />
+            <p class="text-[11px] text-slate-500 mt-1">Files auto-save into `DAV_Seminars / Session / QuestionPapers_Class_X`.</p>
+          </div>
+          <div id="paperLinkBox" class="hidden">
+            <input type="url" id="paperLinkInput" placeholder="https://drive.google.com/file/d/..."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-teal-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Chapters / Syllabus Notes (Optional)</label>
+          <textarea id="paperNotes" rows="2" placeholder="e.g. Covers Chapters 1–5, competency-based section included..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="paperModal" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" id="savePaperBtn" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold">Upload Paper</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal: Add Improvement Plan -->
   <div id="planModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
@@ -794,6 +948,24 @@
           Remarks: 'Successfully implemented across 8 schools.'
         }
       ],
+      questionPapers: [
+        {
+          PaperID: 'QP-2601', SessionYear: '2026-27', ClassName: '10', Subject: 'Science',
+          ExamType: 'Pre-Board', Title: 'Class 10 Science Pre-Board Paper (Competency-Based)',
+          MaxMarks: '80', Duration: '3 Hours', SetNo: 'Set A', HasAnswerKey: 'Yes',
+          FileURL: 'https://drive.google.com/', FileType: 'PDF',
+          Notes: 'Full syllabus with Section A–E and marking scheme.',
+          UploadedBy: 'Dr. Vikram Sharma', School: 'DAV Public School, Shimla'
+        },
+        {
+          PaperID: 'QP-2602', SessionYear: '2026-27', ClassName: '8', Subject: 'Science',
+          ExamType: 'Half Yearly', Title: 'Class 8 Science Half Yearly Question Paper',
+          MaxMarks: '60', Duration: '2.5 Hours', SetNo: 'Set B', HasAnswerKey: 'No',
+          FileURL: 'https://drive.google.com/', FileType: 'DOCX',
+          Notes: 'Covers Chapters 1 to 7 including diagrams and activity questions.',
+          UploadedBy: 'Anil Thakur', School: 'DAV Public School, Mandi'
+        }
+      ],
       discussions: [
         {
           PostID: 'DSC-2601', SessionYear: '2026-27', Category: 'Suggestion',
@@ -827,7 +999,26 @@
       sessions: [],
       seminars: [],
       presentations: [],
+      questionPapers: [],
       plans: [],
+      questionPapers: [
+        {
+          PaperID: 'QP-2601', SessionYear: '2026-27', ClassName: '10', Subject: 'Science',
+          ExamType: 'Pre-Board', Title: 'Class 10 Science Pre-Board Paper (Competency-Based)',
+          MaxMarks: '80', Duration: '3 Hours', SetNo: 'Set A', HasAnswerKey: 'Yes',
+          FileURL: 'https://drive.google.com/', FileType: 'PDF',
+          Notes: 'Full syllabus with Section A–E and marking scheme.',
+          UploadedBy: 'Dr. Vikram Sharma', School: 'DAV Public School, Shimla'
+        },
+        {
+          PaperID: 'QP-2602', SessionYear: '2026-27', ClassName: '8', Subject: 'Science',
+          ExamType: 'Half Yearly', Title: 'Class 8 Science Half Yearly Question Paper',
+          MaxMarks: '60', Duration: '2.5 Hours', SetNo: 'Set B', HasAnswerKey: 'No',
+          FileURL: 'https://drive.google.com/', FileType: 'DOCX',
+          Notes: 'Covers Chapters 1 to 7 including diagrams and activity questions.',
+          UploadedBy: 'Anil Thakur', School: 'DAV Public School, Mandi'
+        }
+      ],
       discussions: [],
       adminUsers: [],
       discCategoryFilter: '',
@@ -895,6 +1086,7 @@
             sessions: DEMO_DB.sessions,
             seminars: DEMO_DB.seminars.filter(x => x.SessionYear === sy),
             presentations: DEMO_DB.presentations.filter(x => x.SessionYear === sy),
+            questionPapers: DEMO_DB.questionPapers.filter(x => x.SessionYear === sy),
             plans: DEMO_DB.plans.filter(x => x.SessionYear === sy),
             discussions: DEMO_DB.discussions.filter(x => x.SessionYear === sy)
           };
@@ -918,6 +1110,18 @@
             Summary: p.summary
           });
           return { ok: true, message: 'Presentation uploaded!' };
+        }
+        case 'addQuestionPaper': {
+          DEMO_DB.questionPapers.unshift({
+            PaperID: 'QP-' + Date.now().toString(36).toUpperCase(),
+            SessionYear: p.sessionYear, ClassName: p.className, Subject: p.subject,
+            ExamType: p.examType, Title: p.title, MaxMarks: p.maxMarks, Duration: p.duration,
+            SetNo: p.setNo, HasAnswerKey: p.hasAnswerKey ? 'Yes' : 'No',
+            FileURL: p.fileUrl || 'https://drive.google.com/',
+            FileType: p.fileName ? p.fileName.split('.').pop().toUpperCase() : 'LINK',
+            Notes: p.notes, UploadedBy: state.user.name, School: state.user.school
+          });
+          return { ok: true, message: 'Question paper uploaded successfully!' };
         }
         case 'addPlan': {
           DEMO_DB.plans.unshift({
@@ -973,7 +1177,7 @@
           return { ok: true, message: 'Session ' + p.sessionYear + ' created!' };
         }
         case 'adminDeleteItem': {
-          const map = { seminar: ['seminars', 'SeminarID'], presentation: ['presentations', 'PresID'], plan: ['plans', 'PlanID'], discussion: ['discussions', 'PostID'] };
+          const map = { seminar: ['seminars', 'SeminarID'], presentation: ['presentations', 'PresID'], plan: ['plans', 'PlanID'], discussion: ['discussions', 'PostID'], paper: ['questionPapers', 'PaperID'] };
           const [arrKey, idKey] = map[p.itemType] || [];
           if (arrKey) DEMO_DB[arrKey] = DEMO_DB[arrKey].filter(x => x[idKey] !== p.itemId);
           return { ok: true, message: 'Record deleted.' };
@@ -1117,6 +1321,7 @@
       state.sessions = data.sessions || [];
       state.seminars = data.seminars || [];
       state.presentations = data.presentations || [];
+      state.questionPapers = data.questionPapers || [];
       state.plans = data.plans || [];
       state.discussions = data.discussions || [];
 
@@ -1141,6 +1346,7 @@
       renderStats();
       renderSeminars();
       renderPresentations();
+      renderQuestionPapers();
       renderPlans();
       renderDiscussions();
       lucide.createIcons();
@@ -1152,6 +1358,8 @@
     function renderStats() {
       document.getElementById('statSeminars').textContent = state.seminars.length;
       document.getElementById('statPresentations').textContent = state.presentations.length;
+      const statPapersEl = document.getElementById('statPapers');
+      if (statPapersEl) statPapersEl.textContent = state.questionPapers.length;
       const donePlans = state.plans.filter(p => p.Status === 'Completed').length;
       document.getElementById('statPlans').textContent = `${donePlans}/${state.plans.length}`;
       const openQ = state.discussions.filter(d => d.Status !== 'Resolved').length;
@@ -1242,6 +1450,62 @@
             </div>
             <a href="${esc(p.FileURL)}" target="_blank" rel="noopener noreferrer"
               class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition">
+              <span>Open</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function renderQuestionPapers() {
+      const q = (document.getElementById('paperSearch').value || '').toLowerCase();
+      const cls = document.getElementById('paperClassFilter').value;
+      const exam = document.getElementById('paperExamFilter').value;
+      const list = state.questionPapers.filter(p => {
+        const matchQ = (p.Title + ' ' + p.Subject + ' ' + p.UploadedBy + ' ' + p.School + ' ' + (p.Notes || '')).toLowerCase().includes(q);
+        const matchCls = !cls || String(p.ClassName) === String(cls);
+        const matchExam = !exam || p.ExamType === exam;
+        return matchQ && matchCls && matchExam;
+      });
+
+      const container = document.getElementById('papersList');
+      if (!list.length) {
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No question papers found. Click "Upload Question Paper" above to add one.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(p => `
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4 hover:border-teal-300 transition">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-800">Class ${esc(p.ClassName)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${esc(p.ExamType)}</span>
+                ${String(p.HasAnswerKey) === 'Yes' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Answer Key</span>' : ''}
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-slate-100 text-slate-600">${esc(p.FileType || 'FILE')}</span>
+                ${state.user.role === 'Admin' ? `<button type="button" data-delete-type="paper" data-delete-id="${esc(p.PaperID)}" class="text-slate-400 hover:text-rose-600 p-1" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+              </div>
+            </div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-3 leading-snug">${esc(p.Title)}</h3>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-500 mt-2">
+              <span>${esc(p.Subject)}</span>
+              ${p.SetNo ? `<span>• ${esc(p.SetNo)}</span>` : ''}
+              ${p.MaxMarks ? `<span>• ${esc(p.MaxMarks)} Marks</span>` : ''}
+              ${p.Duration ? `<span>• ${esc(p.Duration)}</span>` : ''}
+            </div>
+            ${p.Notes ? `<p class="text-xs text-slate-600 mt-2 leading-relaxed">${esc(p.Notes)}</p>` : ''}
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-800 truncate">${esc(p.UploadedBy)}</div>
+              <div class="text-[11px] text-slate-500 truncate">${esc(p.School)}</div>
+            </div>
+            <a href="${esc(p.FileURL)}" target="_blank" rel="noopener noreferrer"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-bold transition">
               <span>Open</span>
               <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
             </a>
@@ -1520,6 +1784,9 @@
       document.getElementById('presSearch').addEventListener('input', renderPresentations);
       document.getElementById('presSubjectFilter').addEventListener('change', renderPresentations);
       document.getElementById('planStatusFilter').addEventListener('change', renderPlans);
+      document.getElementById('paperSearch').addEventListener('input', renderQuestionPapers);
+      document.getElementById('paperClassFilter').addEventListener('change', renderQuestionPapers);
+      document.getElementById('paperExamFilter').addEventListener('change', renderQuestionPapers);
 
       // Discussion category pills
       document.querySelectorAll('.disc-cat-btn').forEach(btn => {
@@ -1545,6 +1812,10 @@
         document.getElementById('presSubject').value = state.user.subject || '';
         openModal('presModal');
       });
+      document.getElementById('openPaperModalBtn').addEventListener('click', () => {
+        document.getElementById('paperSubject').value = state.user.subject || 'Science';
+        openModal('paperModal');
+      });
       document.getElementById('openPlanModalBtn').addEventListener('click', () => openModal('planModal'));
       document.getElementById('openDiscModalBtn').addEventListener('click', () => openModal('discModal'));
 
@@ -1566,6 +1837,65 @@
           document.getElementById('fileUploadBox').classList.toggle('hidden', !isFile);
           document.getElementById('linkUploadBox').classList.toggle('hidden', isFile);
         });
+      });
+
+      // Question Paper upload mode toggle
+      document.querySelectorAll('input[name="paperUploadMode"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          const isFile = radio.value === 'file';
+          document.getElementById('paperFileBox').classList.toggle('hidden', !isFile);
+          document.getElementById('paperLinkBox').classList.toggle('hidden', isFile);
+        });
+      });
+
+      // Upload Question Paper Submit
+      document.getElementById('paperForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('savePaperBtn');
+        btn.disabled = true;
+        btn.textContent = 'Uploading...';
+        try {
+          const mode = document.querySelector('input[name="paperUploadMode"]:checked').value;
+          const payload = {
+            sessionYear: state.activeSession,
+            className: document.getElementById('paperClass').value,
+            subject: document.getElementById('paperSubject').value.trim(),
+            examType: document.getElementById('paperExamType').value,
+            title: document.getElementById('paperTitle').value.trim(),
+            maxMarks: document.getElementById('paperMarks').value.trim(),
+            duration: document.getElementById('paperDuration').value.trim(),
+            setNo: document.getElementById('paperSet').value.trim(),
+            hasAnswerKey: document.getElementById('paperAnswerKey').checked,
+            notes: document.getElementById('paperNotes').value.trim()
+          };
+
+          if (mode === 'file') {
+            const file = document.getElementById('paperFileInput').files[0];
+            if (!file) { showToast('Please select a file to upload.', 'error'); return; }
+            if (file.size > 15 * 1024 * 1024) {
+              showToast('File exceeds 15 MB. Please use the Paste Drive Link option.', 'error');
+              return;
+            }
+            payload.fileBase64 = await readFileAsBase64(file);
+            payload.fileName = file.name;
+            payload.mimeType = file.type;
+          } else {
+            payload.fileUrl = document.getElementById('paperLinkInput').value.trim();
+            if (!payload.fileUrl) { showToast('Please enter a valid Drive link.', 'error'); return; }
+          }
+
+          const res = await apiCall('addQuestionPaper', payload);
+          if (!res.ok) { showToast(res.error, 'error'); return; }
+          showToast(res.message, 'success');
+          e.target.reset();
+          closeModal('paperModal');
+          await loadSessionData(state.activeSession, false);
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Upload Paper';
+        }
       });
 
       // API Config Save / Clear
