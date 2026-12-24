@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Science Teachers Seminar Portal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ======================== AUTH VIEW ======================== -->
+  <div id="authView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950">
+    <div class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 bg-white rounded-2xl shadow-2xl overflow-hidden">
+
+      <!-- Left Branding Panel -->
+      <div class="md:col-span-5 bg-gradient-to-br from-blue-900 to-indigo-900 text-white p-8 flex flex-col justify-between">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-amber-300 text-xs font-semibold tracking-wide mb-6">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            SCIENCE TEACHERS COLLABORATION
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight">
+            Science Teachers Seminar Portal
+          </h1>
+          <p class="mt-3 text-blue-100 text-sm leading-relaxed">
+            Annual seminars, teacher presentations, improvement plans, session-wise archives aur Q&amp;A discussion ke liye ek super-fast common platform.
+          </p>
+
+          <div class="mt-7 space-y-3 text-xs text-blue-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center shrink-0"><i data-lucide="calendar-days" class="w-3.5 h-3.5 text-amber-300"></i></span>
+              <span>Session-wise Seminar Archive (2024-25 se aage)</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center shrink-0"><i data-lucide="presentation" class="w-3.5 h-3.5 text-amber-300"></i></span>
+              <span>Direct PPT / PDF Drive Upload &amp; Sharing</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center shrink-0"><i data-lucide="target" class="w-3.5 h-3.5 text-amber-300"></i></span>
+              <span>School Improvement Plan Live Tracker</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center shrink-0"><i data-lucide="message-square-text" class="w-3.5 h-3.5 text-amber-300"></i></span>
+              <span>Teachers Query, Suggestion &amp; Q&amp;A Board</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8 pt-5 border-t border-white/15 flex items-center justify-between gap-2 text-xs">
+          <div id="authModeBadge" class="inline-flex items-center gap-1.5 text-amber-200 font-medium">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            Demo Mode Active
+          </div>
+          <button type="button" id="openApiConfigFromAuth" class="text-blue-200 hover:text-white underline underline-offset-2 font-medium">
+            Connect GAS API
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Form Panel -->
+      <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
+        <!-- Auth Tabs -->
+        <div class="flex rounded-xl bg-slate-100 p-1 mb-6">
+          <button type="button" data-auth-tab="login" class="auth-tab-btn flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-blue-900 shadow-sm transition">
+            Login
+          </button>
+          <button type="button" data-auth-tab="signup" class="auth-tab-btn flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+            Teacher Sign Up
+          </button>
+          <button type="button" data-auth-tab="forgot" class="auth-tab-btn flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+            Reset Password
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+            <input type="email" id="loginEmail" required placeholder="teacher@davschool.org"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-700">Password</label>
+              <button type="button" id="goToForgotBtn" class="text-xs text-blue-700 hover:underline font-medium">Forgot Password?</button>
+            </div>
+            <input type="password" id="loginPassword" required placeholder="••••••••"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+          </div>
+          <button type="submit" id="loginSubmitBtn"
+            class="w-full py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <span>Sign In to Portal</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Instant Demo Access Box -->
+          <div id="demoQuickLoginBox" class="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+            <p class="text-xs font-semibold text-amber-900 mb-2 flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-600"></i>
+              Instant Demo Preview (Bina GAS URL ke test karein):
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="demoAdminLoginBtn"
+                class="py-2 px-3 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-xs font-semibold text-amber-950 transition">
+                Login as Admin
+              </button>
+              <button type="button" id="demoTeacherLoginBtn"
+                class="py-2 px-3 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-xs font-semibold text-amber-950 transition">
+                Login as Teacher
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="signupForm" class="space-y-3.5 hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+              <input type="text" id="signupName" required placeholder="e.g. Rajesh Sharma"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+              <input type="email" id="signupEmail" required placeholder="rajesh@davschool.org"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">School Name</label>
+              <input type="text" id="signupSchool" required placeholder="e.g. DAV Public School, Shimla"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Subject / Department</label>
+              <input type="text" id="signupSubject" required placeholder="e.g. Science / Maths"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Create Password (min 6 chars)</label>
+            <input type="password" id="signupPassword" required minlength="6" placeholder="••••••••"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+          <button type="submit" id="signupSubmitBtn"
+            class="w-full py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm shadow-sm transition">
+            Create Teacher Account
+          </button>
+          <p class="text-[11px] text-slate-500 text-center">
+            Naye accounts Admin approval ke baad activate honge (Demo Mode me turant approve ho jata hai).
+          </p>
+        </form>
+
+        <!-- Forgot Password (2-Step Email OTP) -->
+        <div id="forgotFormWrap" class="space-y-4 hidden">
+          <form id="otpRequestForm" class="space-y-3.5">
+            <p class="text-xs text-slate-600">Apna registered email daalein. Hum 6-digit OTP bhejenge jo 10 minutes tak valid rahega.</p>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Registered Email</label>
+              <input type="email" id="resetEmail" required placeholder="teacher@davschool.org"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+            <button type="submit" id="sendOtpBtn"
+              class="w-full py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm transition">
+              Send 6-Digit Email OTP
+            </button>
+          </form>
+
+          <form id="otpConfirmForm" class="space-y-3.5 hidden pt-3 border-t border-slate-200">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800" id="otpSentBanner">
+              OTP bhej diya gaya hai!
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">6-Digit OTP</label>
+                <input type="text" id="resetOtp" required maxlength="6" placeholder="123456"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm tracking-widest font-mono focus:outline-none focus:ring-2 focus:ring-blue-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
+                <input type="password" id="resetNewPassword" required minlength="6" placeholder="Min 6 chars"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+              </div>
+            </div>
+            <button type="submit" id="confirmResetBtn"
+              class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition">
+              Verify OTP &amp; Reset Password
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== MAIN PORTAL VIEW ======================== -->
+  <div id="portalView" class="hidden min-h-screen flex flex-col">
+
+    <!-- Sticky Top Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-blue-900 text-amber-300 flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Science Seminar Hub</h1>
+            <div class="flex items-center gap-2">
+              <span id="headerModePill" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">DEMO MODE</span>
+              <span id="syncIndicator" class="text-[11px] text-slate-500 hidden sm:inline">Synced</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session Selector & User Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-200">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-blue-800 shrink-0"></i>
+            <select id="sessionSelect" aria-label="Select Academic Session"
+              class="bg-transparent text-xs sm:text-sm font-bold text-slate-800 focus:outline-none cursor-pointer">
+            </select>
+          </div>
+
+          <button type="button" id="refreshBtn" title="Refresh Session Data"
+            class="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+
+          <button type="button" id="openApiConfigBtn" title="Connect Google Apps Script API"
+            class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+            <i data-lucide="plug" class="w-3.5 h-3.5 text-blue-700"></i>
+            <span>API</span>
+          </button>
+
+          <div class="hidden md:flex items-center gap-2 pl-2 border-l border-slate-200">
+            <div class="text-right leading-tight">
+              <div id="userNameDisplay" class="text-xs font-bold text-slate-900"></div>
+              <div id="userMetaDisplay" class="text-[11px] text-slate-500"></div>
+            </div>
+            <span id="userRoleBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800"></span>
+          </div>
+
+          <button type="button" id="logoutBtn" title="Logout"
+            class="p-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-slate-100 overflow-x-auto custom-scroll">
+        <nav class="flex items-center gap-1 py-1.5 min-w-max" id="mainNavTabs">
+          <button type="button" data-tab="seminars" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 bg-blue-900 text-white shadow-sm transition">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>Seminars &amp; Minutes</span>
+          </button>
+          <button type="button" data-tab="presentations" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="file-sliders" class="w-4 h-4"></i>
+            <span>Presentations</span>
+          </button>
+          <button type="button" data-tab="plans" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+            <span>Improvement Plans</span>
+          </button>
+          <button type="button" data-tab="discussions" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="messages-square" class="w-4 h-4"></i>
+            <span>Q&amp;A &amp; Suggestions</span>
+          </button>
+          <button type="button" data-tab="admin" id="adminNavTab" class="nav-tab-btn hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Admin Panel</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+      <!-- KPI Summary Row -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Seminars Held</p>
+            <p id="statSeminars" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><i data-lucide="calendar-check" class="w-5 h-5"></i></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Presentations</p>
+            <p id="statPresentations" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center"><i data-lucide="presentation" class="w-5 h-5"></i></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Action Plans</p>
+            <p id="statPlans" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><i data-lucide="target" class="w-5 h-5"></i></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Open Queries</p>
+            <p id="statQueries" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center"><i data-lucide="help-circle" class="w-5 h-5"></i></div>
+        </div>
+      </section>
+
+      <!-- TAB 1: SEMINARS & MINUTES -->
+      <section id="tab-seminars" class="tab-panel space-y-4 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="seminarSearch" placeholder="Search seminar title, host school, agenda..."
+              class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+          <button type="button" id="openSeminarModalBtn"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Log Seminar Record</span>
+          </button>
+        </div>
+        <div id="seminarsList" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- TAB 2: PRESENTATIONS & CONTENT -->
+      <section id="tab-presentations" class="tab-panel hidden space-y-4 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <div class="relative flex-1 min-w-[200px] max-w-sm">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="presSearch" placeholder="Search topic, teacher, school..."
+                class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+            <select id="presSubjectFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600">
+              <option value="">All Subjects</option>
+            </select>
+          </div>
+          <button type="button" id="openPresModalBtn"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold shadow-sm transition">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+            <span>Upload Presentation / Content</span>
+          </button>
+        </div>
+        <div id="presentationsList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB 3: IMPROVEMENT PLANS -->
+      <section id="tab-plans" class="tab-panel hidden space-y-4 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <select id="planStatusFilter" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600">
+              <option value="">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+          <button type="button" id="openPlanModalBtn"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Add Improvement Plan</span>
+          </button>
+        </div>
+        <div id="plansList" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 4: Q&A, QUERIES & SUGGESTIONS -->
+      <section id="tab-discussions" class="tab-panel hidden space-y-4 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" data-cat="" class="disc-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-900 text-white">All</button>
+            <button type="button" data-cat="Query" class="disc-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">Query</button>
+            <button type="button" data-cat="Suggestion" class="disc-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">Suggestion</button>
+            <button type="button" data-cat="Question" class="disc-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">Question</button>
+          </div>
+          <button type="button" id="openDiscModalBtn"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-sm transition">
+            <i data-lucide="message-square-plus" class="w-4 h-4"></i>
+            <span>Ask Query / Give Suggestion</span>
+          </button>
+        </div>
+        <div id="discussionsList" class="space-y-4"></div>
+      </section>
+
+      <!-- TAB 5: ADMIN PANEL -->
+      <section id="tab-admin" class="tab-panel hidden space-y-6 fade-in">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- User & Role Management -->
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Teacher Accounts &amp; Role Control</h2>
+                <p class="text-xs text-slate-500">Naye teachers ko approve karein ya kisi ko Admin / Coordinator role dein.</p>
+              </div>
+              <button type="button" id="reloadUsersBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
+                Refresh List
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                    <th class="py-3 px-4">Teacher / School</th>
+                    <th class="py-3 px-4">Role</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersBody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Session Manager -->
+          <div class="space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <h2 class="text-base font-bold text-slate-900">Add Academic Session</h2>
+              <p class="text-xs text-slate-500 mt-0.5 mb-4">Naya seminar session create karein (e.g. 2027-28).</p>
+              <form id="addSessionForm" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Session Year</label>
+                  <input type="text" id="newSessionYear" required placeholder="2027-28"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Session Title</label>
+                  <input type="text" id="newSessionTitle" placeholder="Annual Science Seminar 2027-28"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+                </div>
+                <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                  <input type="checkbox" id="newSessionActive" checked class="rounded text-blue-700" />
+                  Set as current active session
+                </label>
+                <button type="submit" class="w-full py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold transition">
+                  Create Session
+                </button>
+              </form>
+            </div>
+
+            <div class="bg-blue-50 rounded-2xl border border-blue-200 p-4 text-xs text-blue-900 space-y-1.5">
+              <p class="font-bold flex items-center gap-1.5"><i data-lucide="info" class="w-4 h-4"></i> Google Apps Script Link Tip</p>
+              <p>GitHub Pages par upload karne se pehle <code class="bg-white px-1 rounded">DEFAULT_GAS_API_URL</code> me apna deployed Web App URL paste kar dein taaki sabhi teachers seedhe live Google Sheet se connect hon.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ======================== MODALS ======================== -->
+
+  <!-- Modal: Add Seminar -->
+  <div id="seminarModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">Log Seminar &amp; Minutes of Meeting</h3>
+        <button type="button" data-close-modal="seminarModal" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="seminarForm" class="p-5 space-y-3.5 overflow-y-auto custom-scroll">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Seminar Title</label>
+          <input type="text" id="semTitle" required placeholder="e.g. NEP 2020 Competency-Based Science Workshop"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+            <input type="date" id="semDate" required
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Teachers Attended</label>
+            <input type="number" id="semAttendance" min="1" value="45"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Host School</label>
+          <input type="text" id="semHost" required placeholder="e.g. DAV Senior Secondary Public School"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Main Agenda / Topics Covered</label>
+          <textarea id="semAgenda" rows="2" required placeholder="Key agenda points..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Minutes of Meeting (Seminar me kya-kya hua)</label>
+          <textarea id="semMinutes" rows="4" required placeholder="Detailed highlights, decisions aur takeaways likhein..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="seminarModal" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" id="saveSeminarBtn" class="px-5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Upload Presentation -->
+  <div id="presModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">Upload Presentation / Teaching Content</h3>
+        <button type="button" data-close-modal="presModal" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="presForm" class="p-5 space-y-3.5 overflow-y-auto custom-scroll">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Presentation Topic</label>
+          <input type="text" id="presTopic" required placeholder="e.g. Experiential Physics Labs for Class 10"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-600 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
+            <input type="text" id="presSubject" required placeholder="e.g. Science, Maths, English"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Linked Seminar</label>
+            <select id="presSeminarSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+              <option value="GENERAL">General / Open Resource</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Upload Method Switcher -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center gap-4 text-xs font-semibold">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="uploadMode" value="file" checked class="text-indigo-700" />
+              Direct Upload to Drive (Max 15 MB)
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="uploadMode" value="link" class="text-indigo-700" />
+              Paste Drive / PPT Link
+            </label>
+          </div>
+
+          <div id="fileUploadBox">
+            <input type="file" id="presFileInput" accept=".pdf,.ppt,.pptx,.doc,.docx,.png,.jpg,.jpeg"
+              class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-100 file:text-indigo-800 hover:file:bg-indigo-200" />
+            <p class="text-[11px] text-slate-500 mt-1">PDF, PPTX, DOCX ya Image auto-save hogi `DAV_Seminars / Session` folder me.</p>
+          </div>
+
+          <div id="linkUploadBox" class="hidden">
+            <input type="url" id="presLinkInput" placeholder="https://drive.google.com/file/d/..."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-600 focus:outline-none" />
+            <p class="text-[11px] text-slate-500 mt-1">15 MB se badi PPT/Video ke liye Google Drive share link paste karein.</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Key Takeaways / Summary</label>
+          <textarea id="presSummary" rows="2" placeholder="Is presentation me kya khas hai..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-600 focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="presModal" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" id="savePresBtn" class="px-5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold">Upload Content</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Improvement Plan -->
+  <div id="planModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">Add School Improvement Plan</h3>
+        <button type="button" data-close-modal="planModal" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="planForm" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Focus Area</label>
+          <input type="text" id="planArea" required placeholder="e.g. Board Exam Remedial Classes / Smart Lab Usage"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Action Plan Details</label>
+          <textarea id="planAction" rows="3" required placeholder="Improvement ke liye kya concrete steps lene hain..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Responsible School / Team</label>
+            <input type="text" id="planAssigned" required placeholder="e.g. All Science HODs"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Target Date</label>
+            <input type="date" id="planTargetDate" required
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="planModal" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" id="savePlanBtn" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">Save Plan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: New Discussion / Query / Suggestion -->
+  <div id="discModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">New Query, Question or Suggestion</h3>
+        <button type="button" data-close-modal="discModal" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="discForm" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+          <select id="discCategory" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-amber-600 focus:outline-none">
+            <option value="Query">Query</option>
+            <option value="Suggestion">Suggestion</option>
+            <option value="Question">Question</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Subject / Title</label>
+          <input type="text" id="discTitle" required placeholder="Short title of your query or suggestion..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Details</label>
+          <textarea id="discMessage" rows="4" required placeholder="Apna sawaal ya sujhav detail me likhein..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-600 focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="discModal" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" id="saveDiscBtn" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold">Publish Post</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Connect Google Apps Script API URL -->
+  <div id="apiConfigModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">Google Apps Script Backend URL</h3>
+        <button type="button" data-close-modal="apiConfigModal" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="apiConfigForm" class="p-5 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Apne deployed <code class="bg-slate-100 px-1 rounded">Code.gs</code> Web App ka URL neeche paste karein. Blank chhodne par portal **Demo Mode** me chalega.
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Web App URL (https://script.google.com/macros/s/.../exec)</label>
+          <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <button type="button" id="clearGasUrlBtn" class="text-xs font-semibold text-rose-600 hover:underline">Switch to Demo Mode</button>
+          <div class="flex gap-2">
+            <button type="button" data-close-modal="apiConfigModal" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold">Save &amp; Connect</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+     * CONFIGURATION: Paste your deployed Google Apps Script Web App URL below
+     * before uploading index.html to GitHub Pages.
+     * ========================================================================= */
+    const DEFAULT_GAS_API_URL = "https://script.google.com/macros/s/AKfycbxAEXVIEkJHqtUzAPO4JXZid7BIiGH5HOlD-iWvpxRI8Z9TIOlf2fZN-t_eKdw6fq3Y/exec";
+
+    /* =========================================================================
+     * SAFE STORAGE HELPERS (Sandbox & Private Browsing Safe)
+     * ========================================================================= */
+    const SafeStore = {
+      get(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      },
+      set(key, val) {
+        try { localStorage.setItem(key, val); } catch (e) {}
+      },
+      remove(key) {
+        try { localStorage.removeItem(key); } catch (e) {}
+      }
+    };
+
+    /* =========================================================================
+     * APPLICATION STATE & DEMO SEED DATA
+     * ========================================================================= */
+    const DEMO_DB = {
+      users: [
+        { userId: 'USR-01', name: 'Dr. Vikram Sharma', email: 'admin@davportal.edu.in', school: 'DAV Public School, Shimla', subject: 'Physics', role: 'Admin', status: 'Approved', createdAt: '2025-04-10' },
+        { userId: 'USR-02', name: 'Meera Verma', email: 'meera@davschool.org', school: 'DAV Senior Sec, Solan', subject: 'Mathematics', role: 'Coordinator', status: 'Approved', createdAt: '2025-05-12' },
+        { userId: 'USR-03', name: 'Anil Thakur', email: 'anil@davschool.org', school: 'DAV Public School, Mandi', subject: 'Chemistry', role: 'Teacher', status: 'Approved', createdAt: '2026-04-02' },
+        { userId: 'USR-04', name: 'Sunita Chauhan', email: 'sunita@davschool.org', school: 'DAV Public School, Hamirpur', subject: 'English', role: 'Teacher', status: 'Pending', createdAt: '2026-12-20' }
+      ],
+      sessions: [
+        { SessionYear: '2026-27', Title: 'Annual Science Teachers Seminar 2026-27', IsActive: true },
+        { SessionYear: '2025-26', Title: 'Annual Science Teachers Seminar 2025-26', IsActive: false },
+        { SessionYear: '2024-25', Title: 'Annual Science Teachers Seminar 2024-25', IsActive: false }
+      ],
+      seminars: [
+        {
+          SeminarID: 'SEM-2601', SessionYear: '2026-27', Title: 'Competency-Based Pedagogy & NEP 2020 Assessment',
+          Date: '2026-10-18', HostSchool: 'DAV Public School, Shimla', AttendanceCount: 64,
+          Agenda: '1. Case-study question design for Classes VIII–XII\n2. Low-cost hands-on science demonstrations\n3. Common remedial framework',
+          Minutes: 'Sabhi 8 cluster DAV schools ke teachers ne subject-wise demo lessons present kiye. Decide hua ki har school mahine me 2 shared question banks aur 1 interactive lab resource portal par upload karega.',
+          CreatedBy: 'Dr. Vikram Sharma (DAV Public School, Shimla)'
+        },
+        {
+          SeminarID: 'SEM-2602', SessionYear: '2026-27', Title: 'AI & Smart Board Integration in Classroom Teaching',
+          Date: '2026-11-22', HostSchool: 'DAV Senior Sec, Solan', AttendanceCount: 52,
+          Agenda: '1. Offline HTML5 Smart Board simulations\n2. Visual concept clarity for Maths & Science',
+          Minutes: 'Teachers ne offline-playable 3D lab modules aur bilingual worksheets share kiye. Sabhi schools ne ek common digital library maintain karne par sahmati di.',
+          CreatedBy: 'Meera Verma (DAV Senior Sec, Solan)'
+        },
+        {
+          SeminarID: 'SEM-2501', SessionYear: '2025-26', Title: 'Annual Board Result Enhancement Conclave',
+          Date: '2025-11-15', HostSchool: 'DAV Public School, Mandi', AttendanceCount: 58,
+          Agenda: '1. Pre-board error analysis\n2. Slow-learner mentoring plan',
+          Minutes: '2025-26 session ke liye 3-tier Pre-Board revision calendar finalize kiya gaya jisse cluster pass percentage 99.4% pahuncha.',
+          CreatedBy: 'Anil Thakur (DAV Public School, Mandi)'
+        },
+        {
+          SeminarID: 'SEM-2401', SessionYear: '2024-25', Title: 'Foundational Literacy & Experiential Learning Meet',
+          Date: '2024-10-12', HostSchool: 'DAV Public School, Hamirpur', AttendanceCount: 49,
+          Agenda: '1. Activity-based primary curriculum\n2. Toy-based pedagogy',
+          Minutes: 'Primary wing ke liye activity kits aur bilingual storytelling modules compile kiye gaye.',
+          CreatedBy: 'Dr. Vikram Sharma (DAV Public School, Shimla)'
+        }
+      ],
+      presentations: [
+        {
+          PresID: 'PRS-2601', SessionYear: '2026-27', SeminarID: 'SEM-2601',
+          Topic: 'Competency-Based Numericals in Class X Physics', Subject: 'Physics',
+          Presenter: 'Dr. Vikram Sharma', School: 'DAV Public School, Shimla',
+          FileURL: 'https://drive.google.com/', FileType: 'PPTX',
+          Summary: 'Electricity aur Light chapters ke 40 case-study & assertion-reason questions with marking scheme.'
+        },
+        {
+          PresID: 'PRS-2602', SessionYear: '2026-27', SeminarID: 'SEM-2602',
+          Topic: 'Visualizing Trigonometry & Mensuration on Smart Boards', Subject: 'Mathematics',
+          Presenter: 'Meera Verma', School: 'DAV Senior Sec, Solan',
+          FileURL: 'https://drive.google.com/', FileType: 'PDF',
+          Summary: 'Interactive diagrams aur common board exam mistakes checklist.'
+        },
+        {
+          PresID: 'PRS-2501', SessionYear: '2025-26', SeminarID: 'SEM-2501',
+          Topic: 'Organic Chemistry Mechanisms — Rapid Revision Deck', Subject: 'Chemistry',
+          Presenter: 'Anil Thakur', School: 'DAV Public School, Mandi',
+          FileURL: 'https://drive.google.com/', FileType: 'PDF',
+          Summary: 'Named reactions flowcharts aur 1-page conversion roadmaps.'
+        }
+      ],
+      plans: [
+        {
+          PlanID: 'PLN-2601', SessionYear: '2026-27', SeminarID: 'SEM-2601',
+          Area: 'Common Pre-Board Question Bank',
+          ActionPlan: 'Har DAV school se 2 competency-based sample papers compile karke sabhi teachers ko share karna.',
+          AssignedTo: 'Science & Maths HODs Cluster', TargetDate: '2027-01-15', Status: 'In Progress',
+          Remarks: 'Physics aur Maths draft complete.'
+        },
+        {
+          PlanID: 'PLN-2602', SessionYear: '2026-27', SeminarID: 'SEM-2602',
+          Area: 'Smart Board Offline Lab Repository',
+          ActionPlan: 'Class 8 se 12 ke liye kam se kam 15 offline HTML5 science simulations upload karna.',
+          AssignedTo: 'IT & Science Coordinators', TargetDate: '2027-02-10', Status: 'Completed',
+          Remarks: 'All 15 modules tested on school smart boards.'
+        },
+        {
+          PlanID: 'PLN-2501', SessionYear: '2025-26', SeminarID: 'SEM-2501',
+          Area: 'Weekly Remedial Clinic for Class X',
+          ActionPlan: 'Har Saturday 2 periods weak learners ke liye doubt-clearing session.',
+          AssignedTo: 'All Participating DAV Schools', TargetDate: '2026-02-01', Status: 'Completed',
+          Remarks: 'Successfully implemented across 8 schools.'
+        }
+      ],
+      discussions: [
+        {
+          PostID: 'DSC-2601', SessionYear: '2026-27', Category: 'Suggestion',
+          Title: 'Next seminar me English & Social Science ke liye separate breakout room rakhein',
+          Message: 'Is baar sabhi subjects ek hi hall me the. Agar Humanities aur STEM ke liye alag tracks hon toh presentation time zyada milega.',
+          Author: 'Meera Verma', School: 'DAV Senior Sec, Solan', AuthorEmail: 'meera@davschool.org',
+          Status: 'Open', CreatedAt: '2026-11-25T10:15:00Z',
+          Replies: [
+            { id: 'R1', author: 'Dr. Vikram Sharma', school: 'DAV Public School, Shimla', role: 'Admin', text: 'Bahut achha sujhav hai! Agle seminar schedule me 2 parallel tracks rakhenge.', createdAt: '2026-11-25T12:30:00Z' }
+          ]
+        },
+        {
+          PostID: 'DSC-2602', SessionYear: '2026-27', Category: 'Query',
+          Title: 'Class 8 Science ke practical rubric ka editable Word format mil sakta hai?',
+          Message: 'Seminar me jo competency rubric dikhaya gaya tha, kya koi teacher uska Word file upload kar sakta hai?',
+          Author: 'Anil Thakur', School: 'DAV Public School, Mandi', AuthorEmail: 'anil@davschool.org',
+          Status: 'Resolved', CreatedAt: '2026-11-28T08:40:00Z',
+          Replies: [
+            { id: 'R2', author: 'Dr. Vikram Sharma', school: 'DAV Public School, Shimla', role: 'Admin', text: 'Presentations tab me upload kar diya gaya hai, aap download kar sakte hain.', createdAt: '2026-11-28T09:10:00Z' }
+          ]
+        }
+      ]
+    };
+
+    const state = {
+      apiUrl: SafeStore.get('dav_gas_api_url') || DEFAULT_GAS_API_URL,
+      token: SafeStore.get('dav_auth_token') || '',
+      user: JSON.parse(SafeStore.get('dav_auth_user') || 'null'),
+      activeTab: 'seminars',
+      activeSession: '2026-27',
+      sessions: [],
+      seminars: [],
+      presentations: [],
+      plans: [],
+      discussions: [],
+      adminUsers: [],
+      discCategoryFilter: '',
+      demoOtp: ''
+    };
+
+    function isLiveMode() {
+      return Boolean(state.apiUrl && state.apiUrl.startsWith('https://'));
+    }
+
+    /* =========================================================================
+     * API CLIENT (CORS-FREE text/plain POST + LOCALSTORAGE CACHE)
+     * ========================================================================= */
+    async function apiCall(action, payload = {}) {
+      if (!isLiveMode()) {
+        return handleDemoApi(action, payload);
+      }
+      const res = await fetch(state.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, token: state.token, ...payload })
+      });
+      if (!res.ok) throw new Error('Network error (' + res.status + ')');
+      const data = await res.json();
+      if (data.code === 'UNAUTHORIZED') {
+        performLogout();
+        throw new Error(data.error);
+      }
+      return data;
+    }
+
+    async function handleDemoApi(action, p) {
+      await new Promise(r => setTimeout(r, 150));
+      switch (action) {
+        case 'login': {
+          const found = DEMO_DB.users.find(u => u.email.toLowerCase() === String(p.email || '').toLowerCase());
+          if (!found) return { ok: false, error: 'Demo me admin@davportal.edu.in ya meera@davschool.org use karein, ya neeche Demo buttons dabayein.' };
+          if (found.status !== 'Approved') return { ok: false, error: 'Account abhi pending/blocked hai.' };
+          return { ok: true, token: 'DEMO-TOKEN-' + found.userId, user: found };
+        }
+        case 'signup': {
+          const exists = DEMO_DB.users.some(u => u.email.toLowerCase() === p.email.toLowerCase());
+          if (exists) return { ok: false, error: 'Email pehle se registered hai.' };
+          const newUser = {
+            userId: 'USR-' + Date.now().toString(36).toUpperCase(),
+            name: p.name, email: p.email.toLowerCase(), school: p.school, subject: p.subject,
+            role: 'Teacher', status: 'Approved', createdAt: new Date().toISOString().slice(0, 10)
+          };
+          DEMO_DB.users.push(newUser);
+          return { ok: true, message: 'Demo account create & auto-approve ho gaya! Ab aap login kar sakte hain.' };
+        }
+        case 'requestReset': {
+          state.demoOtp = String(Math.floor(100000 + Math.random() * 900000));
+          return { ok: true, message: 'Demo Mode OTP: ' + state.demoOtp + ' (Live GAS me yeh direct email par jayega).' };
+        }
+        case 'confirmReset': {
+          if (p.otp !== state.demoOtp) return { ok: false, error: 'Galat OTP. Demo OTP hai: ' + state.demoOtp };
+          return { ok: true, message: 'Password reset ho gaya! Ab login karein.' };
+        }
+        case 'getSessionData': {
+          const sy = p.sessionYear || DEMO_DB.sessions[0].SessionYear;
+          return {
+            ok: true,
+            activeSession: sy,
+            sessions: DEMO_DB.sessions,
+            seminars: DEMO_DB.seminars.filter(x => x.SessionYear === sy),
+            presentations: DEMO_DB.presentations.filter(x => x.SessionYear === sy),
+            plans: DEMO_DB.plans.filter(x => x.SessionYear === sy),
+            discussions: DEMO_DB.discussions.filter(x => x.SessionYear === sy)
+          };
+        }
+        case 'addSeminar': {
+          DEMO_DB.seminars.unshift({
+            SeminarID: 'SEM-' + Date.now().toString(36).toUpperCase(),
+            SessionYear: p.sessionYear, Title: p.title, Date: p.date, HostSchool: p.hostSchool,
+            Agenda: p.agenda, Minutes: p.minutes, AttendanceCount: Number(p.attendanceCount) || 0,
+            CreatedBy: state.user.name + ' (' + state.user.school + ')'
+          });
+          return { ok: true, message: 'Seminar record save ho gaya!' };
+        }
+        case 'addPresentation': {
+          DEMO_DB.presentations.unshift({
+            PresID: 'PRS-' + Date.now().toString(36).toUpperCase(),
+            SessionYear: p.sessionYear, SeminarID: p.seminarId || 'GENERAL',
+            Topic: p.topic, Subject: p.subject, Presenter: state.user.name, School: state.user.school,
+            FileURL: p.fileUrl || 'https://drive.google.com/',
+            FileType: p.fileName ? p.fileName.split('.').pop().toUpperCase() : 'LINK',
+            Summary: p.summary
+          });
+          return { ok: true, message: 'Presentation upload ho gayi!' };
+        }
+        case 'addPlan': {
+          DEMO_DB.plans.unshift({
+            PlanID: 'PLN-' + Date.now().toString(36).toUpperCase(),
+            SessionYear: p.sessionYear, SeminarID: 'GENERAL',
+            Area: p.area, ActionPlan: p.actionPlan, AssignedTo: p.assignedTo,
+            TargetDate: p.targetDate, Status: 'Pending', Remarks: ''
+          });
+          return { ok: true, message: 'Improvement Plan add ho gaya!' };
+        }
+        case 'updatePlanStatus': {
+          const item = DEMO_DB.plans.find(x => x.PlanID === p.planId);
+          if (item) item.Status = p.status;
+          return { ok: true, message: 'Status updated!' };
+        }
+        case 'addDiscussion': {
+          DEMO_DB.discussions.unshift({
+            PostID: 'DSC-' + Date.now().toString(36).toUpperCase(),
+            SessionYear: p.sessionYear, Category: p.category, Title: p.title, Message: p.message,
+            Author: state.user.name, School: state.user.school, AuthorEmail: state.user.email,
+            Status: 'Open', CreatedAt: new Date().toISOString(), Replies: []
+          });
+          return { ok: true, message: 'Post publish ho gayi!' };
+        }
+        case 'addReply': {
+          const post = DEMO_DB.discussions.find(x => x.PostID === p.postId);
+          if (post) {
+            post.Replies.push({
+              id: 'R-' + Date.now(), author: state.user.name, school: state.user.school,
+              role: state.user.role, text: p.text, createdAt: new Date().toISOString()
+            });
+          }
+          return { ok: true, message: 'Reply added!' };
+        }
+        case 'toggleDiscussionStatus': {
+          const post = DEMO_DB.discussions.find(x => x.PostID === p.postId);
+          if (post) post.Status = post.Status === 'Resolved' ? 'Open' : 'Resolved';
+          return { ok: true };
+        }
+        case 'adminGetUsers':
+          return { ok: true, users: DEMO_DB.users };
+        case 'adminUpdateUser': {
+          const u = DEMO_DB.users.find(x => x.userId === p.userId);
+          if (u) { if (p.role) u.role = p.role; if (p.status) u.status = p.status; }
+          return { ok: true, message: 'User updated!' };
+        }
+        case 'adminAddSession': {
+          if (DEMO_DB.sessions.some(s => s.SessionYear === p.sessionYear)) {
+            return { ok: false, error: 'Session already exists.' };
+          }
+          if (p.setActive) DEMO_DB.sessions.forEach(s => s.IsActive = false);
+          DEMO_DB.sessions.unshift({ SessionYear: p.sessionYear, Title: p.title, IsActive: Boolean(p.setActive) });
+          return { ok: true, message: 'Session ' + p.sessionYear + ' created!' };
+        }
+        case 'adminDeleteItem': {
+          const map = { seminar: ['seminars', 'SeminarID'], presentation: ['presentations', 'PresID'], plan: ['plans', 'PlanID'], discussion: ['discussions', 'PostID'] };
+          const [arrKey, idKey] = map[p.itemType] || [];
+          if (arrKey) DEMO_DB[arrKey] = DEMO_DB[arrKey].filter(x => x[idKey] !== p.itemId);
+          return { ok: true, message: 'Record deleted.' };
+        }
+        default:
+          return { ok: false, error: 'Unsupported action.' };
+      }
+    }
+
+    /* =========================================================================
+     * UI HELPERS: TOASTS, MODALS, ESCAPE HTML
+     * ========================================================================= */
+    function showToast(message, type = 'info') {
+      const colors = {
+        success: 'bg-emerald-700 text-white',
+        error: 'bg-rose-700 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 fade-in ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${esc(message)}</span>`;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => { el.remove(); }, 3800);
+    }
+
+    function esc(str) {
+      return String(str === undefined || str === null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function updateModeBadges() {
+      const live = isLiveMode();
+      const authBadge = document.getElementById('authModeBadge');
+      const headerPill = document.getElementById('headerModePill');
+      const demoBox = document.getElementById('demoQuickLoginBox');
+      if (live) {
+        authBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Live GAS Backend Connected';
+        headerPill.textContent = 'LIVE GAS';
+        headerPill.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800';
+        demoBox.classList.add('hidden');
+      } else {
+        authBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> Demo Mode Active';
+        headerPill.textContent = 'DEMO MODE';
+        headerPill.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800';
+        demoBox.classList.remove('hidden');
+      }
+    }
+
+    /* =========================================================================
+     * AUTH FLOWS
+     * ========================================================================= */
+    function switchAuthTab(tabName) {
+      document.querySelectorAll('.auth-tab-btn').forEach(btn => {
+        const active = btn.dataset.authTab === tabName;
+        btn.className = active
+          ? 'auth-tab-btn flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-blue-900 shadow-sm transition'
+          : 'auth-tab-btn flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      });
+      document.getElementById('loginForm').classList.toggle('hidden', tabName !== 'login');
+      document.getElementById('signupForm').classList.toggle('hidden', tabName !== 'signup');
+      document.getElementById('forgotFormWrap').classList.toggle('hidden', tabName !== 'forgot');
+    }
+
+    function completeLogin(token, user) {
+      state.token = token;
+      state.user = user;
+      SafeStore.set('dav_auth_token', token);
+      SafeStore.set('dav_auth_user', JSON.stringify(user));
+      enterPortal();
+    }
+
+    function performLogout() {
+      state.token = '';
+      state.user = null;
+      SafeStore.remove('dav_auth_token');
+      SafeStore.remove('dav_auth_user');
+      document.getElementById('portalView').classList.add('hidden');
+      document.getElementById('authView').classList.remove('hidden');
+      updateModeBadges();
+      lucide.createIcons();
+    }
+
+    async function enterPortal() {
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('portalView').classList.remove('hidden');
+
+      document.getElementById('userNameDisplay').textContent = state.user.name;
+      document.getElementById('userMetaDisplay').textContent = state.user.school;
+      document.getElementById('userRoleBadge').textContent = state.user.role;
+      document.getElementById('adminNavTab').classList.toggle('hidden', state.user.role !== 'Admin');
+
+      updateModeBadges();
+      await loadSessionData(state.activeSession, true);
+      if (state.user.role === 'Admin') {
+        loadAdminUsers();
+      }
+      lucide.createIcons();
+    }
+
+    /* =========================================================================
+     * DATA LOADING (STALE-WHILE-REVALIDATE FOR INSTANT SPEED)
+     * ========================================================================= */
+    async function loadSessionData(sessionYear, useCache = true) {
+      const cacheKey = 'dav_cache_' + (isLiveMode() ? 'live_' : 'demo_') + (sessionYear || 'default');
+      if (useCache) {
+        const cached = SafeStore.get(cacheKey);
+        if (cached) {
+          try {
+            applySessionPayload(JSON.parse(cached));
+            document.getElementById('syncIndicator').textContent = 'Syncing...';
+          } catch (e) {}
+        }
+      }
+
+      try {
+        const data = await apiCall('getSessionData', { sessionYear });
+        if (!data.ok) {
+          showToast(data.error || 'Data load failed.', 'error');
+          return;
+        }
+        SafeStore.set(cacheKey, JSON.stringify(data));
+        applySessionPayload(data);
+        document.getElementById('syncIndicator').textContent = data.cached ? 'Fast Cache' : 'Live Synced';
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function applySessionPayload(data) {
+      state.activeSession = data.activeSession;
+      state.sessions = data.sessions || [];
+      state.seminars = data.seminars || [];
+      state.presentations = data.presentations || [];
+      state.plans = data.plans || [];
+      state.discussions = data.discussions || [];
+
+      // Populate Session Dropdown
+      const sel = document.getElementById('sessionSelect');
+      sel.innerHTML = state.sessions.map(s =>
+        `<option value="${esc(s.SessionYear)}" ${s.SessionYear === state.activeSession ? 'selected' : ''}>Session ${esc(s.SessionYear)}</option>`
+      ).join('');
+
+      // Populate Linked Seminar Dropdown in Presentation Modal
+      const presSemSel = document.getElementById('presSeminarSelect');
+      presSemSel.innerHTML = '<option value="GENERAL">General / Open Resource</option>' +
+        state.seminars.map(s => `<option value="${esc(s.SeminarID)}">${esc(s.Title)} (${esc(s.Date)})</option>`).join('');
+
+      // Populate Subject Filter
+      const subjects = [...new Set(state.presentations.map(p => p.Subject).filter(Boolean))].sort();
+      const subSel = document.getElementById('presSubjectFilter');
+      const prevSub = subSel.value;
+      subSel.innerHTML = '<option value="">All Subjects</option>' +
+        subjects.map(sub => `<option value="${esc(sub)}" ${sub === prevSub ? 'selected' : ''}>${esc(sub)}</option>`).join('');
+
+      renderStats();
+      renderSeminars();
+      renderPresentations();
+      renderPlans();
+      renderDiscussions();
+      lucide.createIcons();
+    }
+
+    /* =========================================================================
+     * RENDERERS
+     * ========================================================================= */
+    function renderStats() {
+      document.getElementById('statSeminars').textContent = state.seminars.length;
+      document.getElementById('statPresentations').textContent = state.presentations.length;
+      const donePlans = state.plans.filter(p => p.Status === 'Completed').length;
+      document.getElementById('statPlans').textContent = `${donePlans}/${state.plans.length}`;
+      const openQ = state.discussions.filter(d => d.Status !== 'Resolved').length;
+      document.getElementById('statQueries').textContent = openQ;
+    }
+
+    function renderSeminars() {
+      const q = (document.getElementById('seminarSearch').value || '').toLowerCase();
+      const list = state.seminars.filter(s =>
+        (s.Title + ' ' + s.HostSchool + ' ' + s.Agenda + ' ' + s.Minutes).toLowerCase().includes(q)
+      );
+      const container = document.getElementById('seminarsList');
+      if (!list.length) {
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Is session (${esc(state.activeSession)}) me koi seminar record nahi mila.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(s => `
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4 hover:border-blue-300 transition">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-800">
+                <i data-lucide="calendar" class="w-3 h-3"></i> ${esc(s.Date)}
+              </span>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+                  ${esc(s.AttendanceCount || 0)} Teachers
+                </span>
+                ${state.user.role === 'Admin' ? `<button type="button" data-delete-type="seminar" data-delete-id="${esc(s.SeminarID)}" class="text-slate-400 hover:text-rose-600 p-1" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+              </div>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 mt-3">${esc(s.Title)}</h3>
+            <p class="text-xs font-medium text-blue-700 mt-1 flex items-center gap-1">
+              <i data-lucide="building-2" class="w-3.5 h-3.5"></i> Host: ${esc(s.HostSchool)}
+            </p>
+            <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-2 text-xs text-slate-700">
+              <div>
+                <span class="font-bold text-slate-900 block mb-0.5">Agenda:</span>
+                <p class="whitespace-pre-line leading-relaxed">${esc(s.Agenda)}</p>
+              </div>
+              <div class="pt-2 border-t border-slate-200/70">
+                <span class="font-bold text-slate-900 block mb-0.5">Minutes / Highlights:</span>
+                <p class="whitespace-pre-line leading-relaxed">${esc(s.Minutes)}</p>
+              </div>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-400 flex items-center justify-between pt-1">
+            <span>Logged by ${esc(s.CreatedBy)}</span>
+            <span class="font-mono">${esc(s.SessionYear)}</span>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function renderPresentations() {
+      const q = (document.getElementById('presSearch').value || '').toLowerCase();
+      const sub = document.getElementById('presSubjectFilter').value;
+      const list = state.presentations.filter(p => {
+        const matchQ = (p.Topic + ' ' + p.Presenter + ' ' + p.School + ' ' + p.Summary).toLowerCase().includes(q);
+        const matchSub = !sub || p.Subject === sub;
+        return matchQ && matchSub;
+      });
+
+      const container = document.getElementById('presentationsList');
+      if (!list.length) {
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Koi presentation nahi mili. Upar "Upload Presentation" button se pehli file share karein.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(p => `
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4 hover:border-indigo-300 transition">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-800">${esc(p.Subject)}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-slate-100 text-slate-600">${esc(p.FileType || 'FILE')}</span>
+                ${state.user.role === 'Admin' ? `<button type="button" data-delete-type="presentation" data-delete-id="${esc(p.PresID)}" class="text-slate-400 hover:text-rose-600 p-1" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+              </div>
+            </div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-3 leading-snug">${esc(p.Topic)}</h3>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">${esc(p.Summary || 'No summary provided.')}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-800 truncate">${esc(p.Presenter)}</div>
+              <div class="text-[11px] text-slate-500 truncate">${esc(p.School)}</div>
+            </div>
+            <a href="${esc(p.FileURL)}" target="_blank" rel="noopener noreferrer"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition">
+              <span>Open</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function renderPlans() {
+      const statusFilter = document.getElementById('planStatusFilter').value;
+      const list = state.plans.filter(p => !statusFilter || p.Status === statusFilter);
+      const container = document.getElementById('plansList');
+      if (!list.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Koi improvement plan record nahi mila.</div>`;
+        return;
+      }
+
+      const badgeClass = {
+        'Completed': 'bg-emerald-100 text-emerald-800',
+        'In Progress': 'bg-amber-100 text-amber-800',
+        'Pending': 'bg-slate-100 text-slate-700'
+      };
+
+      container.innerHTML = list.map(p => `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass[p.Status] || badgeClass.Pending}">${esc(p.Status)}</span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">${esc(p.Area)}</h3>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${esc(p.ActionPlan)}</p>
+            <div class="flex flex-wrap items-center gap-4 text-[11px] text-slate-500 pt-1">
+              <span class="inline-flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5"></i> ${esc(p.AssignedTo)}</span>
+              <span class="inline-flex items-center gap-1"><i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i> Target: ${esc(p.TargetDate || 'TBD')}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <select data-plan-status="${esc(p.PlanID)}"
+              class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="Pending" ${p.Status === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="In Progress" ${p.Status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+              <option value="Completed" ${p.Status === 'Completed' ? 'selected' : ''}>Completed</option>
+            </select>
+            ${state.user.role === 'Admin' ? `<button type="button" data-delete-type="plan" data-delete-id="${esc(p.PlanID)}" class="text-slate-400 hover:text-rose-600 p-1.5" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function renderDiscussions() {
+      const list = state.discussions.filter(d => !state.discCategoryFilter || d.Category === state.discCategoryFilter);
+      const container = document.getElementById('discussionsList');
+      if (!list.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Koi query ya suggestion nahi hai. Apna pehla sawaal ya sujhav post karein!</div>`;
+        return;
+      }
+
+      const catColor = {
+        Query: 'bg-blue-50 text-blue-800',
+        Suggestion: 'bg-purple-50 text-purple-800',
+        Question: 'bg-amber-50 text-amber-800'
+      };
+
+      container.innerHTML = list.map(d => {
+        const canResolve = state.user.role === 'Admin' || (d.AuthorEmail && d.AuthorEmail.toLowerCase() === state.user.email.toLowerCase());
+        const repliesHtml = (d.Replies || []).map(r => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-bold text-slate-800">${esc(r.author)} <span class="font-normal text-slate-500">(${esc(r.school)})</span></span>
+              ${r.role === 'Admin' ? '<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">Admin</span>' : ''}
+            </div>
+            <p class="text-slate-700 leading-relaxed">${esc(r.text)}</p>
+          </div>
+        `).join('');
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${catColor[d.Category] || catColor.Query}">${esc(d.Category)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${d.Status === 'Resolved' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-50 text-rose-700'}">${esc(d.Status)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                ${canResolve ? `<button type="button" data-toggle-disc="${esc(d.PostID)}" class="text-xs font-semibold text-blue-700 hover:underline">${d.Status === 'Resolved' ? 'Reopen' : 'Mark Resolved'}</button>` : ''}
+                ${state.user.role === 'Admin' ? `<button type="button" data-delete-type="discussion" data-delete-id="${esc(d.PostID)}" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+              </div>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">${esc(d.Title)}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${esc(d.Message)}</p>
+              <p class="text-[11px] text-slate-400 mt-2">Posted by ${esc(d.Author)} · ${esc(d.School)}</p>
+            </div>
+            ${repliesHtml ? `<div class="space-y-2 pl-3 border-l-2 border-blue-200">${repliesHtml}</div>` : ''}
+            <form data-reply-form="${esc(d.PostID)}" class="flex gap-2 pt-1">
+              <input type="text" required placeholder="Write a helpful reply or answer..."
+                class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shrink-0">Reply</button>
+            </form>
+          </article>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    async function loadAdminUsers() {
+      try {
+        const res = await apiCall('adminGetUsers');
+        if (!res.ok) return;
+        state.adminUsers = res.users || [];
+        const tbody = document.getElementById('adminUsersBody');
+        tbody.innerHTML = state.adminUsers.map(u => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4">
+              <div class="font-bold text-slate-900 text-xs sm:text-sm">${esc(u.name)}</div>
+              <div class="text-[11px] text-slate-500">${esc(u.email)} · ${esc(u.school)}</div>
+            </td>
+            <td class="py-3 px-4">
+              <select data-admin-role="${esc(u.userId)}" class="px-2 py-1 rounded-lg border border-slate-200 text-xs font-semibold bg-white">
+                <option value="Teacher" ${u.role === 'Teacher' ? 'selected' : ''}>Teacher</option>
+                <option value="Coordinator" ${u.role === 'Coordinator' ? 'selected' : ''}>Coordinator</option>
+                <option value="Admin" ${u.role === 'Admin' ? 'selected' : ''}>Admin</option>
+              </select>
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${u.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : u.status === 'Pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}">
+                ${esc(u.status)}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right space-x-1">
+              ${u.status !== 'Approved' ? `<button type="button" data-admin-status="${esc(u.userId)}" data-next-status="Approved" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Approve</button>` : ''}
+              ${u.status !== 'Blocked' ? `<button type="button" data-admin-status="${esc(u.userId)}" data-next-status="Blocked" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">Block</button>` : ''}
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    /* =========================================================================
+     * EVENT LISTENERS
+     * ========================================================================= */
+    function bindEvents() {
+      // Auth tabs
+      document.querySelectorAll('.auth-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchAuthTab(btn.dataset.authTab));
+      });
+      document.getElementById('goToForgotBtn').addEventListener('click', () => switchAuthTab('forgot'));
+
+      // Demo quick logins
+      document.getElementById('demoAdminLoginBtn').addEventListener('click', () => {
+        completeLogin('DEMO-TOKEN-ADMIN', DEMO_DB.users[0]);
+        showToast('Logged in as Demo Admin!', 'success');
+      });
+      document.getElementById('demoTeacherLoginBtn').addEventListener('click', () => {
+        completeLogin('DEMO-TOKEN-TEACHER', DEMO_DB.users[2]);
+        showToast('Logged in as Demo Teacher!', 'success');
+      });
+
+      // Login submit
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('loginSubmitBtn');
+        btn.disabled = true;
+        try {
+          const res = await apiCall('login', {
+            email: document.getElementById('loginEmail').value,
+            password: document.getElementById('loginPassword').value
+          });
+          if (!res.ok) { showToast(res.error, 'error'); return; }
+          completeLogin(res.token, res.user);
+          showToast('Welcome, ' + res.user.name + '!', 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Signup submit
+      document.getElementById('signupForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('signupSubmitBtn');
+        btn.disabled = true;
+        try {
+          const res = await apiCall('signup', {
+            name: document.getElementById('signupName').value,
+            email: document.getElementById('signupEmail').value,
+            school: document.getElementById('signupSchool').value,
+            subject: document.getElementById('signupSubject').value,
+            password: document.getElementById('signupPassword').value
+          });
+          if (!res.ok) { showToast(res.error, 'error'); return; }
+          showToast(res.message, 'success');
+          e.target.reset();
+          switchAuthTab('login');
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Forgot Password — Step 1: Request OTP
+      document.getElementById('otpRequestForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('sendOtpBtn');
+        btn.disabled = true;
+        try {
+          const res = await apiCall('requestReset', { email: document.getElementById('resetEmail').value });
+          if (!res.ok) { showToast(res.error, 'error'); return; }
+          document.getElementById('otpSentBanner').textContent = res.message;
+          document.getElementById('otpConfirmForm').classList.remove('hidden');
+          showToast('OTP sent!', 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Forgot Password — Step 2: Confirm OTP
+      document.getElementById('otpConfirmForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('confirmResetBtn');
+        btn.disabled = true;
+        try {
+          const res = await apiCall('confirmReset', {
+            email: document.getElementById('resetEmail').value,
+            otp: document.getElementById('resetOtp').value,
+            newPassword: document.getElementById('resetNewPassword').value
+          });
+          if (!res.ok) { showToast(res.error, 'error'); return; }
+          showToast(res.message, 'success');
+          e.target.reset();
+          document.getElementById('otpConfirmForm').classList.add('hidden');
+          switchAuthTab('login');
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Main Navigation Tabs
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          document.querySelectorAll('.nav-tab-btn').forEach(b => {
+            const active = b.dataset.tab === state.activeTab;
+            b.className = active
+              ? 'nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 bg-blue-900 text-white shadow-sm transition'
+              : 'nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition';
+            if (b.id === 'adminNavTab' && state.user && state.user.role !== 'Admin') b.classList.add('hidden');
+          });
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById('tab-' + state.activeTab).classList.remove('hidden');
+          if (state.activeTab === 'admin') loadAdminUsers();
+        });
+      });
+
+      // Session selector & Refresh & Logout
+      document.getElementById('sessionSelect').addEventListener('change', (e) => {
+        loadSessionData(e.target.value, true);
+      });
+      document.getElementById('refreshBtn').addEventListener('click', () => {
+        loadSessionData(state.activeSession, false);
+        showToast('Refreshing latest session data...', 'info');
+      });
+      document.getElementById('logoutBtn').addEventListener('click', performLogout);
+
+      // Search & Filter inputs
+      document.getElementById('seminarSearch').addEventListener('input', renderSeminars);
+      document.getElementById('presSearch').addEventListener('input', renderPresentations);
+      document.getElementById('presSubjectFilter').addEventListener('change', renderPresentations);
+      document.getElementById('planStatusFilter').addEventListener('change', renderPlans);
+
+      // Discussion category pills
+      document.querySelectorAll('.disc-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.discCategoryFilter = btn.dataset.cat;
+          document.querySelectorAll('.disc-cat-btn').forEach(b => {
+            const active = b.dataset.cat === state.discCategoryFilter;
+            b.className = active
+              ? 'disc-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-900 text-white'
+              : 'disc-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100';
+          });
+          renderDiscussions();
+        });
+      });
+
+      // Open / Close modals
+      document.getElementById('openSeminarModalBtn').addEventListener('click', () => {
+        document.getElementById('semHost').value = state.user.school || '';
+        document.getElementById('semDate').value = new Date().toISOString().slice(0, 10);
+        openModal('seminarModal');
+      });
+      document.getElementById('openPresModalBtn').addEventListener('click', () => {
+        document.getElementById('presSubject').value = state.user.subject || '';
+        openModal('presModal');
+      });
+      document.getElementById('openPlanModalBtn').addEventListener('click', () => openModal('planModal'));
+      document.getElementById('openDiscModalBtn').addEventListener('click', () => openModal('discModal'));
+
+      const openApiModal = () => {
+        document.getElementById('gasUrlInput').value = state.apiUrl || '';
+        openModal('apiConfigModal');
+      };
+      document.getElementById('openApiConfigBtn').addEventListener('click', openApiModal);
+      document.getElementById('openApiConfigFromAuth').addEventListener('click', openApiModal);
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
+      // Presentation upload mode toggle
+      document.querySelectorAll('input[name="uploadMode"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          const isFile = radio.value === 'file';
+          document.getElementById('fileUploadBox').classList.toggle('hidden', !isFile);
+          document.getElementById('linkUploadBox').classList.toggle('hidden', isFile);
+        });
+      });
+
+      // API Config Save / Clear
+      document.getElementById('apiConfigForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = document.getElementById('gasUrlInput').value.trim();
+        state.apiUrl = url;
+        SafeStore.set('dav_gas_api_url', url);
+        closeModal('apiConfigModal');
+        updateModeBadges();
+        showToast(url ? 'Live Google Apps Script API connected! Please login with your live account.' : 'Switched to Demo Mode.', 'success');
+        if (state.user) performLogout();
+      });
+      document.getElementById('clearGasUrlBtn').addEventListener('click', () => {
+        state.apiUrl = '';
+        SafeStore.remove('dav_gas_api_url');
+        document.getElementById('gasUrlInput').value = '';
+        closeModal('apiConfigModal');
+        updateModeBadges();
+        showToast('Switched to Demo Mode.', 'info');
+      });
+
+      // Save Seminar
+      document.getElementById('seminarForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('saveSeminarBtn');
+        btn.disabled = true;
+        try {
+          const res = await apiCall('addSeminar', {
+            sessionYear: state.activeSession,
+            title: document.getElementById('semTitle').value,
+            date: document.getElementById('semDate').value,
+            hostSchool: document.getElementById('semHost').value,
+            attendanceCount: document.getElementById('semAttendance').value,
+            agenda: document.getElementById('semAgenda').value,
+            minutes: document.getElementById('semMinutes').value
+          });
+          if (!res.ok) { showToast(res.error, 'error'); return; }
+          showToast(res.message, 'success');
+          e.target.reset();
+          closeModal('seminarModal');
+          await loadSessionData(state.activeSession, false);
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Upload Presentation (Direct Base64 to Drive OR Link)
+      document.getElementById('presForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('savePresBtn');
+        btn.disabled = true;
+        btn.textContent = 'Uploading...';
+        try {
+          const mode = document.querySelector('input[name="uploadMode"]:checked').value;
+          const payload = {
+            sessionYear: state.activeSession,
+            seminarId: document.getElementById('presSeminarSelect').value,
+            topic: document.getElementById('presTopic').value,
+            subject: document.getElementById('presSubject').value,
+            summary: document.getElementById('presSummary').value
+          };
+
+          if (mode === 'file') {
+            const file = document.getElementById('presFileInput').files[0];
+            if (!file) { showToast('Kripya ek file select karein.', 'error'); return; }
+            if (file.size > 15 * 1024 * 1024) {
+              showToast('File 15 MB se badi hai. Kripya Drive Link option use karein.', 'error');
+              return;
+            }
+            const base64 = await readFileAsBase64(file);
+            payload.fileBase64 = base64;
+            payload.fileName = file.name;
+            payload.mimeType = file.type;
+          } else {
+            payload.fileUrl = document.getElementById('presLinkInput').value.trim();
+            if (!payload.fileUrl) { showToast('Kripya valid Drive / PPT link paste karein.', 'error'); return; }
+          }
+
+          const res = await apiCall('addPresentation', payload);
+          if (!res.ok) { showToast(res.error, 'error'); return; }
+          showToast(res.message, 'success');
+          e.target.reset();
+          closeModal('presModal');
+          await loadSessionData(state.activeSession, false);
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Upload Content';
+        }
+      });
+
+      // Add Improvement Plan
+      document.getElementById('planForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('savePlanBtn');
+        btn.disabled = true;
+        try {
+          const res = await apiCall('addPlan', {
+            sessionYear: state.activeSession,
+            area: document.getElementById('planArea').value,
+            actionPlan: document.getElementById('planAction').value,
+            assignedTo: document.getElementById('planAssigned').value,
+            targetDate: document.getElementById('planTargetDate').value
+          });
+          if (!res.ok) { showToast(res.error, 'error'); return; }
+          showToast(res.message, 'success');
+          e.target.reset();
+          closeModal('planModal');
+          await loadSessionData(state.activeSession, false);
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Add Discussion Post
+      document.getElementById('discForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('saveDiscBtn');
+        btn.disabled = true;
+        try {
+          const res = await apiCall('addDiscussion', {
+            sessionYear: state.activeSession,
+            category: document.getElementById('discCategory').value,
+            title: document.getElementById('discTitle').value,
+            message: document.getElementById('discMessage').value
+          });
+          if (!res.ok) { showToast(res.error, 'error'); return; }
+          showToast(res.message, 'success');
+          e.target.reset();
+          closeModal('discModal');
+          await loadSessionData(state.activeSession, false);
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Admin: Add Session & Reload Users
+      document.getElementById('reloadUsersBtn').addEventListener('click', loadAdminUsers);
+      document.getElementById('addSessionForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const res = await apiCall('adminAddSession', {
+            sessionYear: document.getElementById('newSessionYear').value.trim(),
+            title: document.getElementById('newSessionTitle').value.trim(),
+            setActive: document.getElementById('newSessionActive').checked
+          });
+          if (!res.ok) { showToast(res.error, 'error'); return; }
+          showToast(res.message, 'success');
+          const createdYear = document.getElementById('newSessionYear').value.trim();
+          e.target.reset();
+          await loadSessionData(createdYear, false);
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      // Delegated Dynamic Events (Plan Status, Replies, Resolve, Admin Role/Status, Delete)
+      document.addEventListener('change', async (e) => {
+        if (e.target.matches('[data-plan-status]')) {
+          const planId = e.target.dataset.planStatus;
+          const status = e.target.value;
+          const res = await apiCall('updatePlanStatus', { planId, status });
+          if (res.ok) {
+            showToast('Plan status updated!', 'success');
+            await loadSessionData(state.activeSession, false);
+          } else showToast(res.error, 'error');
+        }
+        if (e.target.matches('[data-admin-role]')) {
+          const userId = e.target.dataset.adminRole;
+          const role = e.target.value;
+          const res = await apiCall('adminUpdateUser', { userId, role });
+          if (res.ok) showToast('Role updated to ' + role, 'success');
+          else showToast(res.error, 'error');
+        }
+      });
+
+      document.addEventListener('click', async (e) => {
+        const statusBtn = e.target.closest('[data-admin-status]');
+        if (statusBtn) {
+          const res = await apiCall('adminUpdateUser', {
+            userId: statusBtn.dataset.adminStatus,
+            status: statusBtn.dataset.nextStatus
+          });
+          if (res.ok) { showToast('User status updated!', 'success'); loadAdminUsers(); }
+          else showToast(res.error, 'error');
+          return;
+        }
+
+        const toggleBtn = e.target.closest('[data-toggle-disc]');
+        if (toggleBtn) {
+          const res = await apiCall('toggleDiscussionStatus', { postId: toggleBtn.dataset.toggleDisc });
+          if (res.ok) await loadSessionData(state.activeSession, false);
+          else showToast(res.error, 'error');
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete-id]');
+        if (delBtn) {
+          const res = await apiCall('adminDeleteItem', {
+            itemType: delBtn.dataset.deleteType,
+            itemId: delBtn.dataset.deleteId
+          });
+          if (res.ok) {
+            showToast('Record deleted.', 'info');
+            await loadSessionData(state.activeSession, false);
+          } else showToast(res.error, 'error');
+        }
+      });
+
+      document.addEventListener('submit', async (e) => {
+        if (e.target.matches('[data-reply-form]')) {
+          e.preventDefault();
+          const postId = e.target.dataset.replyForm;
+          const input = e.target.querySelector('input');
+          const text = input.value.trim();
+          if (!text) return;
+          const res = await apiCall('addReply', { postId, text });
+          if (res.ok) {
+            input.value = '';
+            showToast('Reply posted!', 'success');
+            await loadSessionData(state.activeSession, false);
+          } else showToast(res.error, 'error');
+        }
+      });
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const base64 = result.includes(',') ? result.split(',')[1] : result;
+          resolve(base64);
+        };
+        reader.onerror = () => reject(new Error('File read failed.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* =========================================================================
+     * BOOTSTRAP
+     * ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      updateModeBadges();
+      if (state.user && state.token) {
+        enterPortal();
+      } else {
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>
