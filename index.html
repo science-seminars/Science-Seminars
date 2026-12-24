@@ -38,13 +38,13 @@
             Science Teachers Seminar Portal
           </h1>
           <p class="mt-3 text-blue-100 text-sm leading-relaxed">
-            Annual seminars, teacher presentations, improvement plans, session-wise archives aur Q&amp;A discussion ke liye ek super-fast common platform.
+            A fast, unified platform for annual seminars, teacher presentations, improvement plans, session-wise archives, and Q&amp;A discussions.
           </p>
 
           <div class="mt-7 space-y-3 text-xs text-blue-100">
             <div class="flex items-center gap-2.5">
               <span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center shrink-0"><i data-lucide="calendar-days" class="w-3.5 h-3.5 text-amber-300"></i></span>
-              <span>Session-wise Seminar Archive (2024-25 se aage)</span>
+              <span>Session-wise Seminar Archive (2024-25 onwards)</span>
             </div>
             <div class="flex items-center gap-2.5">
               <span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center shrink-0"><i data-lucide="presentation" class="w-3.5 h-3.5 text-amber-300"></i></span>
@@ -112,7 +112,7 @@
           <div id="demoQuickLoginBox" class="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200">
             <p class="text-xs font-semibold text-amber-900 mb-2 flex items-center gap-1.5">
               <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-600"></i>
-              Instant Demo Preview (Bina GAS URL ke test karein):
+              Instant Demo Preview (Test without a GAS URL):
             </p>
             <div class="grid grid-cols-2 gap-2">
               <button type="button" id="demoAdminLoginBtn"
@@ -163,14 +163,14 @@
             Create Teacher Account
           </button>
           <p class="text-[11px] text-slate-500 text-center">
-            Naye accounts Admin approval ke baad activate honge (Demo Mode me turant approve ho jata hai).
+            New accounts require Admin approval before login (auto-approved in Demo Mode).
           </p>
         </form>
 
         <!-- Forgot Password (2-Step Email OTP) -->
         <div id="forgotFormWrap" class="space-y-4 hidden">
           <form id="otpRequestForm" class="space-y-3.5">
-            <p class="text-xs text-slate-600">Apna registered email daalein. Hum 6-digit OTP bhejenge jo 10 minutes tak valid rahega.</p>
+            <p class="text-xs text-slate-600">Enter your registered email address. We will send a 6-digit OTP valid for 10 minutes.</p>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Registered Email</label>
               <input type="email" id="resetEmail" required placeholder="teacher@davschool.org"
@@ -184,7 +184,7 @@
 
           <form id="otpConfirmForm" class="space-y-3.5 hidden pt-3 border-t border-slate-200">
             <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800" id="otpSentBanner">
-              OTP bhej diya gaya hai!
+              OTP has been sent!
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -409,7 +409,7 @@
             <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
               <div>
                 <h2 class="text-base font-bold text-slate-900">Teacher Accounts &amp; Role Control</h2>
-                <p class="text-xs text-slate-500">Naye teachers ko approve karein ya kisi ko Admin / Coordinator role dein.</p>
+                <p class="text-xs text-slate-500">Approve new teacher accounts or assign Admin / Coordinator roles.</p>
               </div>
               <button type="button" id="reloadUsersBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
                 Refresh List
@@ -434,7 +434,7 @@
           <div class="space-y-4">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
               <h2 class="text-base font-bold text-slate-900">Add Academic Session</h2>
-              <p class="text-xs text-slate-500 mt-0.5 mb-4">Naya seminar session create karein (e.g. 2027-28).</p>
+              <p class="text-xs text-slate-500 mt-0.5 mb-4">Create a new seminar academic session (e.g., 2027-28).</p>
               <form id="addSessionForm" class="space-y-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Session Year</label>
@@ -458,7 +458,7 @@
 
             <div class="bg-blue-50 rounded-2xl border border-blue-200 p-4 text-xs text-blue-900 space-y-1.5">
               <p class="font-bold flex items-center gap-1.5"><i data-lucide="info" class="w-4 h-4"></i> Google Apps Script Link Tip</p>
-              <p>GitHub Pages par upload karne se pehle <code class="bg-white px-1 rounded">DEFAULT_GAS_API_URL</code> me apna deployed Web App URL paste kar dein taaki sabhi teachers seedhe live Google Sheet se connect hon.</p>
+              <p>Before uploading to GitHub Pages, make sure your deployed Web App URL is set in <code class="bg-white px-1 rounded">DEFAULT_GAS_API_URL</code> so all teachers connect directly to your live Google Sheet.</p>
             </div>
           </div>
         </div>
@@ -504,8 +504,8 @@
             class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"></textarea>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Minutes of Meeting (Seminar me kya-kya hua)</label>
-          <textarea id="semMinutes" rows="4" required placeholder="Detailed highlights, decisions aur takeaways likhein..."
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Minutes of Meeting (Seminar Highlights & Decisions)</label>
+          <textarea id="semMinutes" rows="4" required placeholder="Enter key highlights, decisions, and takeaways..."
             class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -559,19 +559,19 @@
           <div id="fileUploadBox">
             <input type="file" id="presFileInput" accept=".pdf,.ppt,.pptx,.doc,.docx,.png,.jpg,.jpeg"
               class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-100 file:text-indigo-800 hover:file:bg-indigo-200" />
-            <p class="text-[11px] text-slate-500 mt-1">PDF, PPTX, DOCX ya Image auto-save hogi `DAV_Seminars / Session` folder me.</p>
+            <p class="text-[11px] text-slate-500 mt-1">PDF, PPTX, DOCX, or Image files are saved automatically to the DAV_Seminars / Session folder in Drive.</p>
           </div>
 
           <div id="linkUploadBox" class="hidden">
             <input type="url" id="presLinkInput" placeholder="https://drive.google.com/file/d/..."
               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-600 focus:outline-none" />
-            <p class="text-[11px] text-slate-500 mt-1">15 MB se badi PPT/Video ke liye Google Drive share link paste karein.</p>
+            <p class="text-[11px] text-slate-500 mt-1">For PPTs or videos larger than 15 MB, paste a Google Drive share link.</p>
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Key Takeaways / Summary</label>
-          <textarea id="presSummary" rows="2" placeholder="Is presentation me kya khas hai..."
+          <textarea id="presSummary" rows="2" placeholder="Brief summary of this presentation..."
             class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-600 focus:outline-none"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -597,7 +597,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Action Plan Details</label>
-          <textarea id="planAction" rows="3" required placeholder="Improvement ke liye kya concrete steps lene hain..."
+          <textarea id="planAction" rows="3" required placeholder="Describe concrete action steps for improvement..."
             class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none"></textarea>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -643,7 +643,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Details</label>
-          <textarea id="discMessage" rows="4" required placeholder="Apna sawaal ya sujhav detail me likhein..."
+          <textarea id="discMessage" rows="4" required placeholder="Write your question or suggestion in detail..."
             class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-600 focus:outline-none"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -663,7 +663,7 @@
       </div>
       <form id="apiConfigForm" class="p-5 space-y-4">
         <p class="text-xs text-slate-600 leading-relaxed">
-          Apne deployed <code class="bg-slate-100 px-1 rounded">Code.gs</code> Web App ka URL neeche paste karein. Blank chhodne par portal **Demo Mode** me chalega.
+          Paste your deployed <code class="bg-slate-100 px-1 rounded">Code.gs</code> Web App URL below. Leaving it blank switches the portal to Demo Mode.
         </p>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Web App URL (https://script.google.com/macros/s/.../exec)</label>
@@ -723,28 +723,28 @@
           SeminarID: 'SEM-2601', SessionYear: '2026-27', Title: 'Competency-Based Pedagogy & NEP 2020 Assessment',
           Date: '2026-10-18', HostSchool: 'DAV Public School, Shimla', AttendanceCount: 64,
           Agenda: '1. Case-study question design for Classes VIII–XII\n2. Low-cost hands-on science demonstrations\n3. Common remedial framework',
-          Minutes: 'Sabhi 8 cluster DAV schools ke teachers ne subject-wise demo lessons present kiye. Decide hua ki har school mahine me 2 shared question banks aur 1 interactive lab resource portal par upload karega.',
+          Minutes: 'Teachers from all 8 cluster schools presented subject-wise demo lessons. Decided that each school will upload 2 shared question banks and 1 interactive lab resource every month.',
           CreatedBy: 'Dr. Vikram Sharma (DAV Public School, Shimla)'
         },
         {
           SeminarID: 'SEM-2602', SessionYear: '2026-27', Title: 'AI & Smart Board Integration in Classroom Teaching',
           Date: '2026-11-22', HostSchool: 'DAV Senior Sec, Solan', AttendanceCount: 52,
           Agenda: '1. Offline HTML5 Smart Board simulations\n2. Visual concept clarity for Maths & Science',
-          Minutes: 'Teachers ne offline-playable 3D lab modules aur bilingual worksheets share kiye. Sabhi schools ne ek common digital library maintain karne par sahmati di.',
+          Minutes: 'Teachers shared offline-playable 3D lab modules and bilingual worksheets. All schools agreed to maintain a common digital library.',
           CreatedBy: 'Meera Verma (DAV Senior Sec, Solan)'
         },
         {
           SeminarID: 'SEM-2501', SessionYear: '2025-26', Title: 'Annual Board Result Enhancement Conclave',
           Date: '2025-11-15', HostSchool: 'DAV Public School, Mandi', AttendanceCount: 58,
           Agenda: '1. Pre-board error analysis\n2. Slow-learner mentoring plan',
-          Minutes: '2025-26 session ke liye 3-tier Pre-Board revision calendar finalize kiya gaya jisse cluster pass percentage 99.4% pahuncha.',
+          Minutes: 'A 3-tier Pre-Board revision calendar was finalized for the 2025-26 session, contributing to a 99.4% cluster pass percentage.',
           CreatedBy: 'Anil Thakur (DAV Public School, Mandi)'
         },
         {
           SeminarID: 'SEM-2401', SessionYear: '2024-25', Title: 'Foundational Literacy & Experiential Learning Meet',
           Date: '2024-10-12', HostSchool: 'DAV Public School, Hamirpur', AttendanceCount: 49,
           Agenda: '1. Activity-based primary curriculum\n2. Toy-based pedagogy',
-          Minutes: 'Primary wing ke liye activity kits aur bilingual storytelling modules compile kiye gaye.',
+          Minutes: 'Activity kits and bilingual storytelling modules were compiled for the primary wing.',
           CreatedBy: 'Dr. Vikram Sharma (DAV Public School, Shimla)'
         }
       ],
@@ -754,42 +754,42 @@
           Topic: 'Competency-Based Numericals in Class X Physics', Subject: 'Physics',
           Presenter: 'Dr. Vikram Sharma', School: 'DAV Public School, Shimla',
           FileURL: 'https://drive.google.com/', FileType: 'PPTX',
-          Summary: 'Electricity aur Light chapters ke 40 case-study & assertion-reason questions with marking scheme.'
+          Summary: '40 case-study and assertion-reason questions from Electricity and Light chapters with marking scheme.'
         },
         {
           PresID: 'PRS-2602', SessionYear: '2026-27', SeminarID: 'SEM-2602',
           Topic: 'Visualizing Trigonometry & Mensuration on Smart Boards', Subject: 'Mathematics',
           Presenter: 'Meera Verma', School: 'DAV Senior Sec, Solan',
           FileURL: 'https://drive.google.com/', FileType: 'PDF',
-          Summary: 'Interactive diagrams aur common board exam mistakes checklist.'
+          Summary: 'Interactive diagrams and a checklist of common board exam mistakes.'
         },
         {
           PresID: 'PRS-2501', SessionYear: '2025-26', SeminarID: 'SEM-2501',
           Topic: 'Organic Chemistry Mechanisms — Rapid Revision Deck', Subject: 'Chemistry',
           Presenter: 'Anil Thakur', School: 'DAV Public School, Mandi',
           FileURL: 'https://drive.google.com/', FileType: 'PDF',
-          Summary: 'Named reactions flowcharts aur 1-page conversion roadmaps.'
+          Summary: 'Flowcharts of named reactions and 1-page conversion roadmaps.'
         }
       ],
       plans: [
         {
           PlanID: 'PLN-2601', SessionYear: '2026-27', SeminarID: 'SEM-2601',
           Area: 'Common Pre-Board Question Bank',
-          ActionPlan: 'Har DAV school se 2 competency-based sample papers compile karke sabhi teachers ko share karna.',
+          ActionPlan: 'Compile 2 competency-based sample papers from each school and share them with all teachers.',
           AssignedTo: 'Science & Maths HODs Cluster', TargetDate: '2027-01-15', Status: 'In Progress',
-          Remarks: 'Physics aur Maths draft complete.'
+          Remarks: 'Physics and Maths drafts completed.'
         },
         {
           PlanID: 'PLN-2602', SessionYear: '2026-27', SeminarID: 'SEM-2602',
           Area: 'Smart Board Offline Lab Repository',
-          ActionPlan: 'Class 8 se 12 ke liye kam se kam 15 offline HTML5 science simulations upload karna.',
+          ActionPlan: 'Upload at least 15 offline HTML5 science simulations for Classes 8 to 12.',
           AssignedTo: 'IT & Science Coordinators', TargetDate: '2027-02-10', Status: 'Completed',
           Remarks: 'All 15 modules tested on school smart boards.'
         },
         {
           PlanID: 'PLN-2501', SessionYear: '2025-26', SeminarID: 'SEM-2501',
           Area: 'Weekly Remedial Clinic for Class X',
-          ActionPlan: 'Har Saturday 2 periods weak learners ke liye doubt-clearing session.',
+          ActionPlan: 'Conduct 2-period doubt-clearing sessions every Saturday for learners needing extra support.',
           AssignedTo: 'All Participating DAV Schools', TargetDate: '2026-02-01', Status: 'Completed',
           Remarks: 'Successfully implemented across 8 schools.'
         }
@@ -797,22 +797,22 @@
       discussions: [
         {
           PostID: 'DSC-2601', SessionYear: '2026-27', Category: 'Suggestion',
-          Title: 'Next seminar me English & Social Science ke liye separate breakout room rakhein',
-          Message: 'Is baar sabhi subjects ek hi hall me the. Agar Humanities aur STEM ke liye alag tracks hon toh presentation time zyada milega.',
+          Title: 'Arrange separate breakout rooms for English & Social Science in the next seminar',
+          Message: 'All subjects were in one hall this time. Separate tracks for Humanities and STEM would allow more time for presentations.',
           Author: 'Meera Verma', School: 'DAV Senior Sec, Solan', AuthorEmail: 'meera@davschool.org',
           Status: 'Open', CreatedAt: '2026-11-25T10:15:00Z',
           Replies: [
-            { id: 'R1', author: 'Dr. Vikram Sharma', school: 'DAV Public School, Shimla', role: 'Admin', text: 'Bahut achha sujhav hai! Agle seminar schedule me 2 parallel tracks rakhenge.', createdAt: '2026-11-25T12:30:00Z' }
+            { id: 'R1', author: 'Dr. Vikram Sharma', school: 'DAV Public School, Shimla', role: 'Admin', text: 'Great suggestion! We will include 2 parallel tracks in the next seminar schedule.', createdAt: '2026-11-25T12:30:00Z' }
           ]
         },
         {
           PostID: 'DSC-2602', SessionYear: '2026-27', Category: 'Query',
-          Title: 'Class 8 Science ke practical rubric ka editable Word format mil sakta hai?',
-          Message: 'Seminar me jo competency rubric dikhaya gaya tha, kya koi teacher uska Word file upload kar sakta hai?',
+          Title: 'Can we get an editable Word format of the Class 8 Science practical rubric?',
+          Message: 'Could someone upload the Word file for the competency rubric shown during the seminar?',
           Author: 'Anil Thakur', School: 'DAV Public School, Mandi', AuthorEmail: 'anil@davschool.org',
           Status: 'Resolved', CreatedAt: '2026-11-28T08:40:00Z',
           Replies: [
-            { id: 'R2', author: 'Dr. Vikram Sharma', school: 'DAV Public School, Shimla', role: 'Admin', text: 'Presentations tab me upload kar diya gaya hai, aap download kar sakte hain.', createdAt: '2026-11-28T09:10:00Z' }
+            { id: 'R2', author: 'Dr. Vikram Sharma', school: 'DAV Public School, Shimla', role: 'Admin', text: 'It has been uploaded under the Presentations tab—you can download it now.', createdAt: '2026-11-28T09:10:00Z' }
           ]
         }
       ]
@@ -864,28 +864,28 @@
       switch (action) {
         case 'login': {
           const found = DEMO_DB.users.find(u => u.email.toLowerCase() === String(p.email || '').toLowerCase());
-          if (!found) return { ok: false, error: 'Demo me admin@davportal.edu.in ya meera@davschool.org use karein, ya neeche Demo buttons dabayein.' };
-          if (found.status !== 'Approved') return { ok: false, error: 'Account abhi pending/blocked hai.' };
+          if (!found) return { ok: false, error: 'In Demo Mode, use admin@davportal.edu.in or meera@davschool.org, or click the quick demo buttons below.' };
+          if (found.status !== 'Approved') return { ok: false, error: 'This account is pending approval or blocked.' };
           return { ok: true, token: 'DEMO-TOKEN-' + found.userId, user: found };
         }
         case 'signup': {
           const exists = DEMO_DB.users.some(u => u.email.toLowerCase() === p.email.toLowerCase());
-          if (exists) return { ok: false, error: 'Email pehle se registered hai.' };
+          if (exists) return { ok: false, error: 'This email is already registered.' };
           const newUser = {
             userId: 'USR-' + Date.now().toString(36).toUpperCase(),
             name: p.name, email: p.email.toLowerCase(), school: p.school, subject: p.subject,
             role: 'Teacher', status: 'Approved', createdAt: new Date().toISOString().slice(0, 10)
           };
           DEMO_DB.users.push(newUser);
-          return { ok: true, message: 'Demo account create & auto-approve ho gaya! Ab aap login kar sakte hain.' };
+          return { ok: true, message: 'Demo account created and auto-approved! You can log in now.' };
         }
         case 'requestReset': {
           state.demoOtp = String(Math.floor(100000 + Math.random() * 900000));
-          return { ok: true, message: 'Demo Mode OTP: ' + state.demoOtp + ' (Live GAS me yeh direct email par jayega).' };
+          return { ok: true, message: 'Demo Mode OTP: ' + state.demoOtp + ' (In Live Mode, this is emailed directly).' };
         }
         case 'confirmReset': {
-          if (p.otp !== state.demoOtp) return { ok: false, error: 'Galat OTP. Demo OTP hai: ' + state.demoOtp };
-          return { ok: true, message: 'Password reset ho gaya! Ab login karein.' };
+          if (p.otp !== state.demoOtp) return { ok: false, error: 'Invalid OTP. Demo OTP is: ' + state.demoOtp };
+          return { ok: true, message: 'Password reset successfully! Please log in.' };
         }
         case 'getSessionData': {
           const sy = p.sessionYear || DEMO_DB.sessions[0].SessionYear;
@@ -906,7 +906,7 @@
             Agenda: p.agenda, Minutes: p.minutes, AttendanceCount: Number(p.attendanceCount) || 0,
             CreatedBy: state.user.name + ' (' + state.user.school + ')'
           });
-          return { ok: true, message: 'Seminar record save ho gaya!' };
+          return { ok: true, message: 'Seminar record saved!' };
         }
         case 'addPresentation': {
           DEMO_DB.presentations.unshift({
@@ -917,7 +917,7 @@
             FileType: p.fileName ? p.fileName.split('.').pop().toUpperCase() : 'LINK',
             Summary: p.summary
           });
-          return { ok: true, message: 'Presentation upload ho gayi!' };
+          return { ok: true, message: 'Presentation uploaded!' };
         }
         case 'addPlan': {
           DEMO_DB.plans.unshift({
@@ -926,7 +926,7 @@
             Area: p.area, ActionPlan: p.actionPlan, AssignedTo: p.assignedTo,
             TargetDate: p.targetDate, Status: 'Pending', Remarks: ''
           });
-          return { ok: true, message: 'Improvement Plan add ho gaya!' };
+          return { ok: true, message: 'Improvement Plan added!' };
         }
         case 'updatePlanStatus': {
           const item = DEMO_DB.plans.find(x => x.PlanID === p.planId);
@@ -940,7 +940,7 @@
             Author: state.user.name, School: state.user.school, AuthorEmail: state.user.email,
             Status: 'Open', CreatedAt: new Date().toISOString(), Replies: []
           });
-          return { ok: true, message: 'Post publish ho gayi!' };
+          return { ok: true, message: 'Post published!' };
         }
         case 'addReply': {
           const post = DEMO_DB.discussions.find(x => x.PostID === p.postId);
@@ -1165,7 +1165,7 @@
       );
       const container = document.getElementById('seminarsList');
       if (!list.length) {
-        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Is session (${esc(state.activeSession)}) me koi seminar record nahi mila.</div>`;
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No seminar records found for session ${esc(state.activeSession)}.</div>`;
         return;
       }
 
@@ -1218,7 +1218,7 @@
 
       const container = document.getElementById('presentationsList');
       if (!list.length) {
-        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Koi presentation nahi mili. Upar "Upload Presentation" button se pehli file share karein.</div>`;
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No presentations found. Click "Upload Presentation" above to share the first resource.</div>`;
         return;
       }
 
@@ -1256,7 +1256,7 @@
       const list = state.plans.filter(p => !statusFilter || p.Status === statusFilter);
       const container = document.getElementById('plansList');
       if (!list.length) {
-        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Koi improvement plan record nahi mila.</div>`;
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No improvement plans found for this session.</div>`;
         return;
       }
 
@@ -1297,7 +1297,7 @@
       const list = state.discussions.filter(d => !state.discCategoryFilter || d.Category === state.discCategoryFilter);
       const container = document.getElementById('discussionsList');
       if (!list.length) {
-        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Koi query ya suggestion nahi hai. Apna pehla sawaal ya sujhav post karein!</div>`;
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No queries or suggestions yet. Start the discussion by posting one!</div>`;
         return;
       }
 
@@ -1633,9 +1633,9 @@
 
           if (mode === 'file') {
             const file = document.getElementById('presFileInput').files[0];
-            if (!file) { showToast('Kripya ek file select karein.', 'error'); return; }
+            if (!file) { showToast('Please select a file to upload.', 'error'); return; }
             if (file.size > 15 * 1024 * 1024) {
-              showToast('File 15 MB se badi hai. Kripya Drive Link option use karein.', 'error');
+              showToast('File exceeds 15 MB. Please use the Paste Drive Link option.', 'error');
               return;
             }
             const base64 = await readFileAsBase64(file);
@@ -1644,7 +1644,7 @@
             payload.mimeType = file.type;
           } else {
             payload.fileUrl = document.getElementById('presLinkInput').value.trim();
-            if (!payload.fileUrl) { showToast('Kripya valid Drive / PPT link paste karein.', 'error'); return; }
+            if (!payload.fileUrl) { showToast('Please enter a valid Drive or PPT link.', 'error'); return; }
           }
 
           const res = await apiCall('addPresentation', payload);
