@@ -355,7 +355,7 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 md:pb-8 space-y-4 sm:space-y-6">
 
       <!-- KPI Summary Row (Clickable Shortcuts) -->
-      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5 sm:gap-3">
+      <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 sm:gap-3">
         <button type="button" data-kpi-tab="seminars" class="kpi-card-btn text-left bg-white rounded-2xl p-3.5 border border-blue-400 ring-2 ring-blue-600/20 shadow-sm hover:shadow-md hover:border-blue-400 transition flex items-center justify-between gap-2 cursor-pointer">
           <div class="min-w-0">
             <p class="text-[11px] font-medium text-slate-500 truncate">Seminars</p>
@@ -369,6 +369,13 @@
             <p id="statPresentations" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
           </div>
           <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0"><i data-lucide="presentation" class="w-4 h-4"></i></div>
+        </button>
+        <button type="button" data-kpi-tab="photos" class="kpi-card-btn text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm hover:shadow-md hover:border-pink-400 transition flex items-center justify-between gap-2 cursor-pointer">
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium text-slate-500 truncate">Photos</p>
+            <p id="statPhotos" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-pink-50 text-pink-700 flex items-center justify-center shrink-0"><i data-lucide="camera" class="w-4 h-4"></i></div>
         </button>
         <button type="button" data-kpi-tab="papers" class="kpi-card-btn text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm hover:shadow-md hover:border-teal-400 transition flex items-center justify-between gap-2 cursor-pointer">
           <div class="min-w-0">
@@ -393,7 +400,7 @@
         </button>
         <button type="button" data-kpi-tab="plans" class="kpi-card-btn text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-400 transition flex items-center justify-between gap-2 cursor-pointer">
           <div class="min-w-0">
-            <p class="text-[11px] font-medium text-slate-500 truncate">Action Plans</p>
+            <p class="text-[11px] font-medium text-slate-500 truncate">Improvement Plans</p>
             <p id="statPlans" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
           </div>
           <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><i data-lucide="target" class="w-4 h-4"></i></div>
@@ -1162,6 +1169,28 @@
         </div>
       </div>
       <div id="notifList" class="p-3 space-y-2 overflow-y-auto custom-scroll flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Chat Message -->
+  <div id="editMsgModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">Edit Message</h3>
+        <button type="button" data-close-modal="editMsgModal" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="editMsgForm" class="p-5 space-y-4">
+        <input type="hidden" id="editMsgId" value="" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Updated Message</label>
+          <textarea id="editMsgText" rows="3" required
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close-modal="editMsgModal" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" id="saveEditMsgBtn" class="px-5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold">Save Changes</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -2012,6 +2041,8 @@
       if (statTestsEl) statTestsEl.textContent = state.classTests.length;
       const statSyllabusEl = document.getElementById('statSyllabus');
       if (statSyllabusEl) statSyllabusEl.textContent = state.syllabus.length;
+      const statPhotosEl = document.getElementById('statPhotos');
+      if (statPhotosEl) statPhotosEl.textContent = (state.photos || []).length;
       const donePlans = state.plans.filter(p => p.Status === 'Completed').length;
       document.getElementById('statPlans').textContent = `${donePlans}/${state.plans.length}`;
       const openQ = state.discussions.filter(d => d.Status !== 'Resolved').length;
@@ -2637,6 +2668,15 @@
       }
     }
 
+    function canModifyMessage(m) {
+      if (!state.user) return false;
+      if (state.user.role === 'Admin') return true;
+      const myEmail = String(state.user.email || '').toLowerCase();
+      if (String(m.SenderEmail || '').toLowerCase() !== myEmail) return false;
+      const createdMs = m.CreatedAt ? new Date(m.CreatedAt).getTime() : 0;
+      return Boolean(createdMs && (Date.now() - createdMs) <= 3600000);
+    }
+
     function renderChat() {
       syncMobileChatView();
       const contactsEl = document.getElementById('chatContactsList');
@@ -2723,7 +2763,11 @@
                 ${m.MediaURL && m.MediaType === 'video' ? `<div class="mb-1.5 rounded-xl overflow-hidden border ${isMe ? 'border-white/20 bg-black/40' : 'border-slate-200 bg-slate-900'}"><iframe src="${esc(m.MediaURL)}" class="w-full h-44 border-0" allow="autoplay; fullscreen" allowfullscreen></iframe><a href="${esc(m.MediaURL)}" target="_blank" rel="noopener noreferrer" class="block text-center py-1 text-[11px] font-bold ${isMe ? 'text-blue-100 hover:text-white' : 'text-white hover:underline'}">Open Video Full Screen</a></div>` : ''}
                 ${m.MediaURL && m.MediaType !== 'image' && m.MediaType !== 'video' ? `<a href="${esc(m.MediaURL)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mb-1 text-xs underline font-semibold">Open Attachment</a>` : ''}
                 ${m.Message ? `<p class="text-xs sm:text-sm leading-relaxed whitespace-pre-line">${esc(m.Message)}</p>` : ''}
-                <div class="text-[10px] mt-1 text-right ${isMe ? 'text-blue-200' : 'text-slate-400'}">${esc(timeStr)}</div>
+                <div class="mt-1.5 flex items-center justify-end gap-2 text-[10px] ${isMe ? 'text-blue-200' : 'text-slate-400'}">
+                  ${m.EditedAt ? '<span class="italic">(edited)</span>' : ''}
+                  <span>${esc(timeStr)}</span>
+                  ${canModifyMessage(m) ? `<button type="button" data-edit-msg="${esc(m.MsgID)}" class="${isMe ? 'hover:text-white' : 'hover:text-blue-700'} p-0.5" title="Edit message"><i data-lucide="pencil" class="w-3 h-3"></i></button><button type="button" data-del-msg="${esc(m.MsgID)}" class="${isMe ? 'hover:text-rose-200' : 'hover:text-rose-600'} p-0.5" title="Delete message"><i data-lucide="trash-2" class="w-3 h-3"></i></button>` : ''}
+                </div>
               </div>
             </div>
           `;
@@ -3242,6 +3286,25 @@
         syncMobileChatView();
       });
 
+      document.getElementById('editMsgForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const msgId = document.getElementById('editMsgId').value;
+        const message = document.getElementById('editMsgText').value.trim();
+        if (!msgId || !message) return;
+        const btn = document.getElementById('saveEditMsgBtn');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        try {
+          const res = await apiCall('editMessage', { sessionYear: state.activeSession, msgId, message });
+          if (!res.ok) { showToast(res.error, 'error'); return; }
+          if (res.messages) state.messages = res.messages;
+          closeModal('editMsgModal');
+          renderChat();
+          showToast('Message updated.', 'success');
+        } catch (err) { showToast(err.message, 'error'); }
+        finally { btn.disabled = false; btn.textContent = 'Save Changes'; }
+      });
+
       document.getElementById('refreshChatBtn').addEventListener('click', async () => {
         try {
           const res = await apiCall('getMessages', { sessionYear: state.activeSession });
@@ -3732,6 +3795,28 @@
         const trackedLink = e.target.closest('[data-track-open]');
         if (trackedLink) {
           trackActivity('OPEN_FILE', trackedLink.dataset.trackOpen);
+        }
+
+        const editMsgBtn = e.target.closest('[data-edit-msg]');
+        if (editMsgBtn) {
+          const m = (state.messages || []).find(x => x.MsgID === editMsgBtn.dataset.editMsg);
+          if (m) {
+            document.getElementById('editMsgId').value = m.MsgID;
+            document.getElementById('editMsgText').value = m.Message || '';
+            openModal('editMsgModal');
+          }
+          return;
+        }
+
+        const delMsgBtn = e.target.closest('[data-del-msg]');
+        if (delMsgBtn) {
+          const res = await apiCall('deleteMessage', { sessionYear: state.activeSession, msgId: delMsgBtn.dataset.delMsg });
+          if (res.ok) {
+            if (res.messages) state.messages = res.messages;
+            renderChat();
+            showToast('Message deleted.', 'info');
+          } else showToast(res.error, 'error');
+          return;
         }
 
         const chatImgBtn = e.target.closest('[data-chat-img]');
