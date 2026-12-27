@@ -821,16 +821,21 @@
           <input type="text" id="semTitle" required placeholder="e.g. NEP 2020 Competency-Based Science Workshop"
             class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Start Date</label>
             <input type="date" id="semDate" required
-              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">End Date</label>
+            <input type="date" id="semEndDate" required
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Teachers Attended</label>
             <input type="number" id="semAttendance" min="1" value="45"
-              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
           </div>
         </div>
         <div>
@@ -1745,6 +1750,33 @@
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    function toDateInputVal(val) {
+      if (!val) return '';
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const d = new Date(str);
+      if (isNaN(d.getTime())) return '';
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDate(val) {
+      const iso = toDateInputVal(val);
+      if (!iso) return String(val || '');
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function formatDateRange(startVal, endVal) {
+      const sIso = toDateInputVal(startVal);
+      const eIso = toDateInputVal(endVal);
+      if (!sIso) return '';
+      if (!eIso || eIso === sIso) return formatDisplayDate(sIso);
+      return `${formatDisplayDate(sIso)} – ${formatDisplayDate(eIso)}`;
+    }
+
     function openModal(id) {
       document.getElementById(id).classList.remove('hidden');
       lucide.createIcons();
@@ -1879,7 +1911,7 @@
 
       // Populate Linked Seminar Dropdown in Presentation Modal
       const presSemSel = document.getElementById('presSeminarSelect');
-      const semOpts = state.seminars.map(s => `<option value="${esc(s.SeminarID)}">${esc(s.Title)} (${esc(s.Date)})</option>`).join('');
+      const semOpts = state.seminars.map(s => `<option value="${esc(s.SeminarID)}">${esc(s.Title)} (${esc(formatDateRange(s.Date, s.EndDate))})</option>`).join('');
       presSemSel.innerHTML = '<option value="GENERAL">General / Open Resource</option>' + semOpts;
       const photoSemSel = document.getElementById('photoSeminarSelect');
       if (photoSemSel) photoSemSel.innerHTML = '<option value="GENERAL">General Seminar Moment</option>' + semOpts;
@@ -1938,7 +1970,7 @@
           <div>
             <div class="flex items-start justify-between gap-2">
               <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-800">
-                <i data-lucide="calendar" class="w-3 h-3"></i> ${esc(s.Date)}
+                <i data-lucide="calendar" class="w-3 h-3"></i> ${esc(formatDateRange(s.Date, s.EndDate))}
               </span>
               <div class="flex items-center gap-2">
                 <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
@@ -2890,8 +2922,15 @@
         document.getElementById('semFileBox').classList.remove('hidden');
         document.getElementById('semLinkBox').classList.add('hidden');
         document.getElementById('semHost').value = state.user.school || '';
-        document.getElementById('semDate').value = new Date().toISOString().slice(0, 10);
+        const today = new Date().toISOString().slice(0, 10);
+        document.getElementById('semDate').value = today;
+        document.getElementById('semEndDate').value = today;
         openModal('seminarModal');
+      });
+
+      document.getElementById('semDate').addEventListener('change', (e) => {
+        const endInp = document.getElementById('semEndDate');
+        if (!endInp.value || endInp.value < e.target.value) endInp.value = e.target.value;
       });
 
       document.querySelectorAll('input[name="semUploadMode"]').forEach(radio => {
@@ -3031,6 +3070,7 @@
             sessionYear: state.activeSession,
             title: document.getElementById('semTitle').value.trim(),
             date: document.getElementById('semDate').value,
+            endDate: document.getElementById('semEndDate').value || document.getElementById('semDate').value,
             hostSchool: document.getElementById('semHost').value.trim(),
             attendanceCount: document.getElementById('semAttendance').value,
             agenda: document.getElementById('semAgenda').value.trim(),
@@ -3313,7 +3353,8 @@
         document.getElementById('seminarModalTitle').textContent = 'Edit Seminar Record';
         document.getElementById('saveSeminarBtn').textContent = 'Save Changes';
         document.getElementById('semTitle').value = item.Title || '';
-        document.getElementById('semDate').value = item.Date || '';
+        document.getElementById('semDate').value = toDateInputVal(item.Date);
+        document.getElementById('semEndDate').value = toDateInputVal(item.EndDate || item.Date);
         document.getElementById('semHost').value = item.HostSchool || '';
         document.getElementById('semAttendance').value = item.AttendanceCount || 0;
         document.getElementById('semAgenda').value = item.Agenda || '';
