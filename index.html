@@ -342,43 +342,57 @@
     <!-- Main Content Container -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 md:pb-8 space-y-4 sm:space-y-6">
 
-      <!-- KPI Summary Row -->
-      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
-          <div>
-            <p class="text-xs font-medium text-slate-500">Seminars Held</p>
-            <p id="statSeminars" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+      <!-- KPI Summary Row (Clickable Shortcuts) -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5 sm:gap-3">
+        <button type="button" data-kpi-tab="seminars" class="kpi-card-btn text-left bg-white rounded-2xl p-3.5 border border-blue-400 ring-2 ring-blue-600/20 shadow-sm hover:shadow-md hover:border-blue-400 transition flex items-center justify-between gap-2 cursor-pointer">
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium text-slate-500 truncate">Seminars</p>
+            <p id="statSeminars" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><i data-lucide="calendar-check" class="w-5 h-5"></i></div>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
-          <div>
-            <p class="text-xs font-medium text-slate-500">Presentations</p>
-            <p id="statPresentations" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+          <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0"><i data-lucide="calendar-check" class="w-4 h-4"></i></div>
+        </button>
+        <button type="button" data-kpi-tab="presentations" class="kpi-card-btn text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-400 transition flex items-center justify-between gap-2 cursor-pointer">
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium text-slate-500 truncate">Presentations</p>
+            <p id="statPresentations" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center"><i data-lucide="presentation" class="w-5 h-5"></i></div>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
-          <div>
-            <p class="text-xs font-medium text-slate-500">Question Papers</p>
-            <p id="statPapers" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0"><i data-lucide="presentation" class="w-4 h-4"></i></div>
+        </button>
+        <button type="button" data-kpi-tab="papers" class="kpi-card-btn text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm hover:shadow-md hover:border-teal-400 transition flex items-center justify-between gap-2 cursor-pointer">
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium text-slate-500 truncate">Papers</p>
+            <p id="statPapers" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center"><i data-lucide="file-text" class="w-5 h-5"></i></div>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
-          <div>
-            <p class="text-xs font-medium text-slate-500">Action Plans</p>
-            <p id="statPlans" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+          <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0"><i data-lucide="file-text" class="w-4 h-4"></i></div>
+        </button>
+        <button type="button" data-kpi-tab="tests" class="kpi-card-btn text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm hover:shadow-md hover:border-violet-400 transition flex items-center justify-between gap-2 cursor-pointer">
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium text-slate-500 truncate">Class Tests</p>
+            <p id="statTests" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><i data-lucide="target" class="w-5 h-5"></i></div>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
-          <div>
-            <p class="text-xs font-medium text-slate-500">Open Queries</p>
-            <p id="statQueries" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+          <div class="w-9 h-9 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center shrink-0"><i data-lucide="file-check-2" class="w-4 h-4"></i></div>
+        </button>
+        <button type="button" data-kpi-tab="syllabus" class="kpi-card-btn text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm hover:shadow-md hover:border-sky-400 transition flex items-center justify-between gap-2 cursor-pointer">
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium text-slate-500 truncate">Syllabus</p>
+            <p id="statSyllabus" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center"><i data-lucide="help-circle" class="w-5 h-5"></i></div>
-        </div>
+          <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0"><i data-lucide="book-marked" class="w-4 h-4"></i></div>
+        </button>
+        <button type="button" data-kpi-tab="plans" class="kpi-card-btn text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-400 transition flex items-center justify-between gap-2 cursor-pointer">
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium text-slate-500 truncate">Action Plans</p>
+            <p id="statPlans" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><i data-lucide="target" class="w-4 h-4"></i></div>
+        </button>
+        <button type="button" data-kpi-tab="discussions" class="kpi-card-btn text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm hover:shadow-md hover:border-amber-400 transition flex items-center justify-between gap-2 cursor-pointer">
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium text-slate-500 truncate">Open Queries</p>
+            <p id="statQueries" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0"><i data-lucide="help-circle" class="w-4 h-4"></i></div>
+        </button>
       </section>
 
       <!-- TAB 1: SEMINARS & MINUTES -->
@@ -1685,6 +1699,10 @@
       document.getElementById('statPresentations').textContent = state.presentations.length;
       const statPapersEl = document.getElementById('statPapers');
       if (statPapersEl) statPapersEl.textContent = state.questionPapers.length;
+      const statTestsEl = document.getElementById('statTests');
+      if (statTestsEl) statTestsEl.textContent = state.classTests.length;
+      const statSyllabusEl = document.getElementById('statSyllabus');
+      if (statSyllabusEl) statSyllabusEl.textContent = state.syllabus.length;
       const donePlans = state.plans.filter(p => p.Status === 'Completed').length;
       document.getElementById('statPlans').textContent = `${donePlans}/${state.plans.length}`;
       const openQ = state.discussions.filter(d => d.Status !== 'Resolved').length;
@@ -2269,11 +2287,22 @@
         });
         const mobSelect = document.getElementById('mobileTabSelect');
         if (mobSelect && mobSelect.value !== state.activeTab) mobSelect.value = state.activeTab;
+        document.querySelectorAll('.kpi-card-btn').forEach(card => {
+          const active = card.dataset.kpiTab === state.activeTab;
+          card.classList.toggle('ring-2', active);
+          card.classList.toggle('ring-blue-600/20', active);
+          card.classList.toggle('border-blue-400', active);
+          card.classList.toggle('border-slate-200', !active);
+        });
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById('tab-' + state.activeTab).classList.remove('hidden');
         if (state.activeTab === 'admin') loadAdminUsers();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
+
+      document.querySelectorAll('.kpi-card-btn').forEach(card => {
+        card.addEventListener('click', () => switchPortalTab(card.dataset.kpiTab));
+      });
 
       document.querySelectorAll('.nav-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchPortalTab(btn.dataset.tab));
