@@ -566,25 +566,34 @@
       <!-- TAB: TEACHER MESSAGES / COMMUNICATION -->
       <section id="tab-messages" class="tab-panel hidden fade-in">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[520px]">
-          <!-- Left Contacts / Channels -->
-          <div class="md:col-span-4 border-b md:border-b-0 md:border-r border-slate-200 flex flex-col">
+          <!-- Left Contacts / Channels (Full screen on mobile until a teacher is tapped) -->
+          <div id="chatListPane" class="md:col-span-4 md:border-r border-slate-200 flex flex-col h-[68dvh] md:h-[540px]">
             <div class="p-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
-              <h2 class="text-sm font-bold text-slate-900">Teachers Communication</h2>
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Teachers Communication</h2>
+                <p class="text-[11px] text-slate-500 md:hidden">Tap any teacher or group to open chat</p>
+              </div>
               <button type="button" id="refreshChatBtn" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" title="Refresh Messages">
                 <i data-lucide="refresh-cw" class="w-4 h-4"></i>
               </button>
             </div>
-            <div id="chatContactsList" class="p-2 space-y-1 max-h-48 md:max-h-[460px] overflow-y-auto custom-scroll"></div>
+            <div id="chatContactsList" class="p-2 space-y-1 flex-1 overflow-y-auto custom-scroll"></div>
           </div>
 
-          <!-- Right Active Conversation -->
-          <div class="md:col-span-8 flex flex-col h-[460px] md:h-[540px]">
-            <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
-              <div>
-                <h3 id="activeChatTitle" class="text-sm font-bold text-slate-900">All Teachers (Common Group)</h3>
-                <p id="activeChatSubtitle" class="text-[11px] text-slate-500">Shared channel for all approved Science teachers</p>
+          <!-- Right Active Conversation (Opens full screen on mobile when a teacher is tapped) -->
+          <div id="chatConversationPane" class="hidden md:flex md:col-span-8 flex-col h-[68dvh] md:h-[540px]">
+            <div class="px-3 sm:px-4 py-3 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <button type="button" id="mobileChatBackBtn" aria-label="Back to teachers list"
+                  class="md:hidden p-1.5 -ml-1 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shrink-0">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </button>
+                <div class="min-w-0">
+                  <h3 id="activeChatTitle" class="text-sm font-bold text-slate-900 truncate">All Teachers (Common Group)</h3>
+                  <p id="activeChatSubtitle" class="text-[11px] text-slate-500 truncate">Shared channel for all approved Science teachers</p>
+                </div>
               </div>
-              <span id="activeChatBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Group</span>
+              <span id="activeChatBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 shrink-0">Group</span>
             </div>
             <div id="chatMessagesBox" class="flex-1 p-4 space-y-3 overflow-y-auto custom-scroll bg-slate-50/40"></div>
             <div id="chatAttachPreview" class="hidden px-3.5 py-2 bg-blue-50 border-t border-blue-200 flex items-center justify-between gap-2 text-xs text-blue-900">
@@ -1590,6 +1599,7 @@
       soundEnabled: SafeStore.get('dav_notif_sound') !== 'off',
       pollTimer: null,
       initializedSnapshot: false,
+      mobileChatOpen: false,
       plans: [],
       questionPapers: [
         {
@@ -2610,7 +2620,25 @@
       `).join('') || '<tr><td colspan="4" class="py-6 text-center text-slate-400">No matching activity logs.</td></tr>';
     }
 
+    function syncMobileChatView() {
+      const listPane = document.getElementById('chatListPane');
+      const convPane = document.getElementById('chatConversationPane');
+      if (!listPane || !convPane) return;
+      if (state.mobileChatOpen) {
+        listPane.classList.add('hidden', 'md:flex');
+        listPane.classList.remove('flex');
+        convPane.classList.remove('hidden');
+        convPane.classList.add('flex');
+      } else {
+        listPane.classList.remove('hidden');
+        listPane.classList.add('flex');
+        convPane.classList.add('hidden', 'md:flex');
+        convPane.classList.remove('flex');
+      }
+    }
+
     function renderChat() {
+      syncMobileChatView();
       const contactsEl = document.getElementById('chatContactsList');
       const boxEl = document.getElementById('chatMessagesBox');
       if (!contactsEl || !boxEl || !state.user) return;
@@ -2995,7 +3023,10 @@
         btn.addEventListener('click', () => switchPortalTab(btn.dataset.tab));
       });
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchPortalTab(btn.dataset.mobileTab));
+        btn.addEventListener('click', () => {
+          if (btn.dataset.mobileTab === 'messages') state.mobileChatOpen = false;
+          switchPortalTab(btn.dataset.mobileTab);
+        });
       });
       document.getElementById('mobileTabSelect').addEventListener('change', (e) => {
         switchPortalTab(e.target.value);
@@ -3204,6 +3235,11 @@
           await loadSessionData(state.activeSession, false);
         } catch (err) { showToast(err.message, 'error'); }
         finally { btn.disabled = false; btn.textContent = 'Save Syllabus'; }
+      });
+
+      document.getElementById('mobileChatBackBtn').addEventListener('click', () => {
+        state.mobileChatOpen = false;
+        syncMobileChatView();
       });
 
       document.getElementById('refreshChatBtn').addEventListener('click', async () => {
@@ -3662,7 +3698,12 @@
             name: chatContactBtn.dataset.chatName,
             subtitle: chatContactBtn.dataset.chatSub
           };
+          state.mobileChatOpen = true;
           markChannelAsSeen(state.activeChatTarget.email);
+          setTimeout(() => {
+            const box = document.getElementById('chatMessagesBox');
+            if (box) box.scrollTop = box.scrollHeight;
+          }, 50);
           return;
         }
 
@@ -3678,6 +3719,8 @@
                 name: item.chatName || item.chatEmail,
                 subtitle: item.chatSub || ''
               };
+              state.mobileChatOpen = true;
+              markChannelAsSeen(item.chatEmail);
             }
           }
           updateNotificationBadges();
