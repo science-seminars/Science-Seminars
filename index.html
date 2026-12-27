@@ -99,8 +99,14 @@
               <label class="block text-xs font-semibold text-slate-700">Password</label>
               <button type="button" id="goToForgotBtn" class="text-xs text-blue-700 hover:underline font-medium">Forgot Password?</button>
             </div>
-            <input type="password" id="loginPassword" required placeholder="••••••••"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+            <div class="relative">
+              <input type="password" id="loginPassword" required placeholder="••••••••"
+                class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" />
+              <button type="button" data-toggle-password="loginPassword" aria-label="Toggle password visibility"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
           </div>
           <button type="submit" id="loginSubmitBtn"
             class="w-full py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
@@ -155,8 +161,14 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Create Password (min 6 chars)</label>
-            <input type="password" id="signupPassword" required minlength="6" placeholder="••••••••"
-              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            <div class="relative">
+              <input type="password" id="signupPassword" required minlength="6" placeholder="••••••••"
+                class="w-full pl-3.5 pr-11 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+              <button type="button" data-toggle-password="signupPassword" aria-label="Toggle password visibility"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
           </div>
           <button type="submit" id="signupSubmitBtn"
             class="w-full py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm shadow-sm transition">
@@ -194,8 +206,14 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
-                <input type="password" id="resetNewPassword" required minlength="6" placeholder="Min 6 chars"
-                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+                <div class="relative">
+                  <input type="password" id="resetNewPassword" required minlength="6" placeholder="Min 6 chars"
+                    class="w-full pl-3.5 pr-11 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+                  <button type="button" data-toggle-password="resetNewPassword" aria-label="Toggle password visibility"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
               </div>
             </div>
             <button type="submit" id="confirmResetBtn"
@@ -267,7 +285,10 @@
             <option value="seminars">Seminars &amp; Minutes</option>
             <option value="presentations">Presentations</option>
             <option value="papers">Question Papers</option>
+            <option value="tests">Class Tests</option>
+            <option value="syllabus">Syllabus</option>
             <option value="plans">Improvement Plans</option>
+            <option value="messages">Teacher Messages (Chat)</option>
             <option value="discussions">Q&amp;A &amp; Suggestions</option>
             <option value="admin" id="mobileAdminOption" hidden>Admin Panel</option>
           </select>
@@ -277,30 +298,42 @@
 
       <!-- Desktop Navigation Tabs -->
       <div class="hidden md:block max-w-7xl mx-auto px-4 sm:px-6 border-t border-slate-100">
-        <nav class="flex items-center gap-1 py-1.5" id="mainNavTabs">
-          <button type="button" data-tab="seminars" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 bg-blue-900 text-white shadow-sm transition">
-            <i data-lucide="book-open" class="w-4 h-4"></i>
-            <span>Seminars &amp; Minutes</span>
+        <nav class="flex flex-wrap items-center gap-1 py-1.5" id="mainNavTabs">
+          <button type="button" data-tab="seminars" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-blue-900 text-white shadow-sm transition">
+            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+            <span>Seminars</span>
           </button>
-          <button type="button" data-tab="presentations" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
-            <i data-lucide="file-sliders" class="w-4 h-4"></i>
+          <button type="button" data-tab="presentations" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="file-sliders" class="w-3.5 h-3.5"></i>
             <span>Presentations</span>
           </button>
-          <button type="button" data-tab="papers" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
-            <i data-lucide="file-text" class="w-4 h-4"></i>
+          <button type="button" data-tab="papers" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
             <span>Question Papers</span>
           </button>
-          <button type="button" data-tab="plans" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
-            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
-            <span>Improvement Plans</span>
+          <button type="button" data-tab="tests" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i>
+            <span>Class Tests</span>
           </button>
-          <button type="button" data-tab="discussions" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
-            <i data-lucide="messages-square" class="w-4 h-4"></i>
-            <span>Q&amp;A &amp; Suggestions</span>
+          <button type="button" data-tab="syllabus" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="book-marked" class="w-3.5 h-3.5"></i>
+            <span>Syllabus</span>
           </button>
-          <button type="button" data-tab="admin" id="adminNavTab" class="nav-tab-btn hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
-            <i data-lucide="shield-check" class="w-4 h-4"></i>
-            <span>Admin Panel</span>
+          <button type="button" data-tab="plans" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+            <span>Plans</span>
+          </button>
+          <button type="button" data-tab="messages" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span>Messages</span>
+          </button>
+          <button type="button" data-tab="discussions" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="messages-square" class="w-3.5 h-3.5"></i>
+            <span>Q&amp;A</span>
+          </button>
+          <button type="button" data-tab="admin" id="adminNavTab" class="nav-tab-btn hidden px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            <span>Admin</span>
           </button>
         </nav>
       </div>
@@ -426,6 +459,104 @@
         <div id="papersList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
       </section>
 
+      <!-- TAB: CLASS TESTS (CLASS-WISE) -->
+      <section id="tab-tests" class="tab-panel hidden space-y-4 fade-in">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <div class="relative flex-1 min-w-[200px] max-w-xs">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="testSearch" placeholder="Search chapter, title, teacher..."
+                class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-600" />
+            </div>
+            <select id="testClassFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-600">
+              <option value="">All Classes</option>
+              <option value="6">Class 6</option>
+              <option value="7">Class 7</option>
+              <option value="8">Class 8</option>
+              <option value="9">Class 9</option>
+              <option value="10">Class 10</option>
+              <option value="11">Class 11</option>
+              <option value="12">Class 12</option>
+            </select>
+          </div>
+          <button type="button" id="openTestModalBtn"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-sm font-semibold shadow-sm transition shrink-0">
+            <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+            <span>Upload Class Test</span>
+          </button>
+        </div>
+        <div id="testsList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB: SYLLABUS (COORDINATORS & ADMINS CAN UPLOAD/EDIT) -->
+      <section id="tab-syllabus" class="tab-panel hidden space-y-4 fade-in">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <div class="relative flex-1 min-w-[200px] max-w-xs">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="syllabusSearch" placeholder="Search syllabus title, subject..."
+                class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+            </div>
+            <select id="syllabusClassFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-600">
+              <option value="">All Classes</option>
+              <option value="6">Class 6</option>
+              <option value="7">Class 7</option>
+              <option value="8">Class 8</option>
+              <option value="9">Class 9</option>
+              <option value="10">Class 10</option>
+              <option value="11">Class 11</option>
+              <option value="12">Class 12</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="syllabusRoleNote" class="text-xs text-slate-500 hidden">View only (Coordinators &amp; Admins manage syllabus)</span>
+            <button type="button" id="openSyllabusModalBtn"
+              class="hidden inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-sm font-semibold shadow-sm transition shrink-0">
+              <i data-lucide="book-plus" class="w-4 h-4"></i>
+              <span>Add Syllabus</span>
+            </button>
+          </div>
+        </div>
+        <div id="syllabusList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB: TEACHER MESSAGES / COMMUNICATION -->
+      <section id="tab-messages" class="tab-panel hidden fade-in">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[520px]">
+          <!-- Left Contacts / Channels -->
+          <div class="md:col-span-4 border-b md:border-b-0 md:border-r border-slate-200 flex flex-col">
+            <div class="p-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-slate-900">Teachers Communication</h2>
+              <button type="button" id="refreshChatBtn" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" title="Refresh Messages">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div id="chatContactsList" class="p-2 space-y-1 max-h-48 md:max-h-[460px] overflow-y-auto custom-scroll"></div>
+          </div>
+
+          <!-- Right Active Conversation -->
+          <div class="md:col-span-8 flex flex-col h-[460px] md:h-[540px]">
+            <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+              <div>
+                <h3 id="activeChatTitle" class="text-sm font-bold text-slate-900">All Teachers (Common Group)</h3>
+                <p id="activeChatSubtitle" class="text-[11px] text-slate-500">Shared channel for all approved Science teachers</p>
+              </div>
+              <span id="activeChatBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Group</span>
+            </div>
+            <div id="chatMessagesBox" class="flex-1 p-4 space-y-3 overflow-y-auto custom-scroll bg-slate-50/40"></div>
+            <form id="chatSendForm" class="p-3 border-t border-slate-200 bg-white flex items-center gap-2">
+              <input type="text" id="chatInput" required placeholder="Type a message to teachers..."
+                class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+              <button type="submit" id="chatSendBtn"
+                class="px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold inline-flex items-center gap-1.5 shrink-0">
+                <span>Send</span>
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB 3: IMPROVEMENT PLANS -->
       <section id="tab-plans" class="tab-panel hidden space-y-4 fade-in">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -532,21 +663,21 @@
           <i data-lucide="book-open" class="w-5 h-5"></i>
           <span>Seminars</span>
         </button>
-        <button type="button" data-mobile-tab="presentations" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium text-slate-500">
-          <i data-lucide="file-sliders" class="w-5 h-5"></i>
-          <span>Slides</span>
-        </button>
         <button type="button" data-mobile-tab="papers" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium text-slate-500">
           <i data-lucide="file-text" class="w-5 h-5"></i>
           <span>Papers</span>
         </button>
-        <button type="button" data-mobile-tab="plans" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium text-slate-500">
-          <i data-lucide="clipboard-check" class="w-5 h-5"></i>
-          <span>Plans</span>
+        <button type="button" data-mobile-tab="tests" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium text-slate-500">
+          <i data-lucide="file-check-2" class="w-5 h-5"></i>
+          <span>Tests</span>
         </button>
-        <button type="button" data-mobile-tab="discussions" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium text-slate-500">
-          <i data-lucide="messages-square" class="w-5 h-5"></i>
-          <span>Q&amp;A</span>
+        <button type="button" data-mobile-tab="syllabus" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium text-slate-500">
+          <i data-lucide="book-marked" class="w-5 h-5"></i>
+          <span>Syllabus</span>
+        </button>
+        <button type="button" data-mobile-tab="messages" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium text-slate-500">
+          <i data-lucide="send" class="w-5 h-5"></i>
+          <span>Chat</span>
         </button>
       </div>
     </nav>
@@ -606,10 +737,11 @@
   <div id="presModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-bold text-slate-900">Upload Presentation / Teaching Content</h3>
+        <h3 id="presModalTitle" class="font-bold text-slate-900">Upload Presentation / Teaching Content</h3>
         <button type="button" data-close-modal="presModal" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="presForm" class="p-5 space-y-3.5 overflow-y-auto custom-scroll">
+        <input type="hidden" id="presEditId" value="" />
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Presentation Topic</label>
           <input type="text" id="presTopic" required placeholder="e.g. Experiential Physics Labs for Class 10"
@@ -672,10 +804,11 @@
   <div id="paperModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-bold text-slate-900">Upload Class-wise Question Paper</h3>
+        <h3 id="paperModalTitle" class="font-bold text-slate-900">Upload Class-wise Question Paper</h3>
         <button type="button" data-close-modal="paperModal" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="paperForm" class="p-5 space-y-3.5 overflow-y-auto custom-scroll">
+        <input type="hidden" id="paperEditId" value="" />
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Paper Title</label>
           <input type="text" id="paperTitle" required placeholder="e.g. Class 10 Science Pre-Board I (2026-27)"
@@ -767,6 +900,170 @@
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" data-close-modal="paperModal" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
           <button type="submit" id="savePaperBtn" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold">Upload Paper</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Upload / Edit Class Test -->
+  <div id="testModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="testModalTitle" class="font-bold text-slate-900">Upload Class-wise Class Test</h3>
+        <button type="button" data-close-modal="testModal" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="testForm" class="p-5 space-y-3.5 overflow-y-auto custom-scroll">
+        <input type="hidden" id="testEditId" value="" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Class Test Title</label>
+          <input type="text" id="testTitle" required placeholder="e.g. Class 9 Force & Laws of Motion — Test 1"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-600 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Class</label>
+            <select id="testClass" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-violet-600 focus:outline-none">
+              <option value="6">Class 6</option>
+              <option value="7">Class 7</option>
+              <option value="8">Class 8</option>
+              <option value="9">Class 9</option>
+              <option value="10" selected>Class 10</option>
+              <option value="11">Class 11</option>
+              <option value="12">Class 12</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
+            <input type="text" id="testSubject" required placeholder="e.g. Science, Physics"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-600 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Chapter / Topic Name</label>
+          <input type="text" id="testChapter" placeholder="e.g. Ch 10 Light — Reflection & Refraction"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-600 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Max Marks</label>
+            <input type="number" id="testMarks" min="1" placeholder="e.g. 20"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Duration</label>
+            <input type="text" id="testDuration" placeholder="e.g. 40 Mins"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-600 focus:outline-none" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+          <input type="checkbox" id="testSolutions" class="rounded text-violet-700" />
+          Includes Solutions / Answer Key
+        </label>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center gap-4 text-xs font-semibold">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="testUploadMode" value="file" checked class="text-violet-700" />
+              Direct Upload (Max 15 MB)
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="testUploadMode" value="link" class="text-violet-700" />
+              Paste Drive Link
+            </label>
+          </div>
+          <div id="testFileBox">
+            <input type="file" id="testFileInput" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg"
+              class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-violet-100 file:text-violet-800 hover:file:bg-violet-200" />
+            <p class="text-[11px] text-slate-500 mt-1">When editing, leave empty to keep the existing file.</p>
+          </div>
+          <div id="testLinkBox" class="hidden">
+            <input type="url" id="testLinkInput" placeholder="https://drive.google.com/file/d/..."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-violet-600 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Notes (Optional)</label>
+          <textarea id="testNotes" rows="2" placeholder="Important instructions or blueprint details..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-600 focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="testModal" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" id="saveTestBtn" class="px-5 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-sm font-semibold">Upload Class Test</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Syllabus (Coordinators & Admins Only) -->
+  <div id="syllabusModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="syllabusModalTitle" class="font-bold text-slate-900">Add Official Syllabus</h3>
+        <button type="button" data-close-modal="syllabusModal" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="syllabusForm" class="p-5 space-y-3.5 overflow-y-auto custom-scroll">
+        <input type="hidden" id="syllabusEditId" value="" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Syllabus Title</label>
+          <input type="text" id="syllabusTitle" required placeholder="e.g. Class 10 Science Annual Syllabus 2026-27"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-600 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Class</label>
+            <select id="syllabusClass" required class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-sky-600 focus:outline-none">
+              <option value="6">Class 6</option>
+              <option value="7">Class 7</option>
+              <option value="8">Class 8</option>
+              <option value="9">Class 9</option>
+              <option value="10" selected>Class 10</option>
+              <option value="11">Class 11</option>
+              <option value="12">Class 12</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
+            <input type="text" id="syllabusSubject" required value="Science"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Term</label>
+            <select id="syllabusTerm" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-sky-600 focus:outline-none">
+              <option value="Full Year">Full Year</option>
+              <option value="Term 1">Term 1</option>
+              <option value="Term 2">Term 2</option>
+              <option value="Practical">Practical</option>
+            </select>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center gap-4 text-xs font-semibold">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="syllabusUploadMode" value="file" checked class="text-sky-700" />
+              Direct Upload (Max 15 MB)
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="syllabusUploadMode" value="link" class="text-sky-700" />
+              Paste Drive Link
+            </label>
+          </div>
+          <div id="syllabusFileBox">
+            <input type="file" id="syllabusFileInput" accept=".pdf,.doc,.docx,.xlsx,.png,.jpg"
+              class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-100 file:text-sky-800 hover:file:bg-sky-200" />
+            <p class="text-[11px] text-slate-500 mt-1">When editing, leave empty to keep the existing file.</p>
+          </div>
+          <div id="syllabusLinkBox" class="hidden">
+            <input type="url" id="syllabusLinkInput" placeholder="https://drive.google.com/file/d/..."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-sky-600 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Key Updates / Notes</label>
+          <textarea id="syllabusNotes" rows="2" placeholder="Mention deleted topics, practical weightage, or exam pattern notes..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-600 focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="syllabusModal" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" id="saveSyllabusBtn" class="px-5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-sm font-semibold">Save Syllabus</button>
         </div>
       </form>
     </div>
@@ -1011,6 +1308,11 @@
       seminars: [],
       presentations: [],
       questionPapers: [],
+      classTests: [],
+      syllabus: [],
+      messages: [],
+      directory: [],
+      activeChatTarget: { email: 'ALL', name: 'All Teachers (Common Group)', subtitle: 'Shared channel for all approved Science teachers' },
       plans: [],
       questionPapers: [
         {
@@ -1291,6 +1593,9 @@
       document.getElementById('adminNavTab').classList.toggle('hidden', state.user.role !== 'Admin');
       const mobAdminOpt = document.getElementById('mobileAdminOption');
       if (mobAdminOpt) mobAdminOpt.hidden = (state.user.role !== 'Admin');
+      const canManageSyllabus = state.user.role === 'Admin' || state.user.role === 'Coordinator';
+      document.getElementById('openSyllabusModalBtn').classList.toggle('hidden', !canManageSyllabus);
+      document.getElementById('syllabusRoleNote').classList.toggle('hidden', canManageSyllabus);
 
       updateModeBadges();
       await loadSessionData(state.activeSession, true);
@@ -1335,6 +1640,10 @@
       state.seminars = data.seminars || [];
       state.presentations = data.presentations || [];
       state.questionPapers = data.questionPapers || [];
+      state.classTests = data.classTests || [];
+      state.syllabus = data.syllabus || [];
+      state.messages = data.messages || [];
+      state.directory = data.directory || [];
       state.plans = data.plans || [];
       state.discussions = data.discussions || [];
 
@@ -1360,6 +1669,9 @@
       renderSeminars();
       renderPresentations();
       renderQuestionPapers();
+      renderClassTests();
+      renderSyllabus();
+      renderChat();
       renderPlans();
       renderDiscussions();
       lucide.createIcons();
@@ -1428,6 +1740,18 @@
       lucide.createIcons();
     }
 
+    function canModifyItem(item, itemType) {
+      if (!state.user) return false;
+      if (state.user.role === 'Admin') return true;
+      if (itemType === 'syllabus') return state.user.role === 'Coordinator';
+      const myEmail = String(state.user.email || '').toLowerCase();
+      const myName = String(state.user.name || '').trim().toLowerCase();
+      const emails = [item.UploadedByEmail, item.UploadedBy, item.AuthorEmail].filter(Boolean).map(v => String(v).trim().toLowerCase());
+      if (emails.includes(myEmail)) return true;
+      const names = [item.UploadedBy, item.Presenter].filter(Boolean).map(v => String(v).trim().toLowerCase());
+      return names.includes(myName);
+    }
+
     function renderPresentations() {
       const q = (document.getElementById('presSearch').value || '').toLowerCase();
       const sub = document.getElementById('presSubjectFilter').value;
@@ -1450,7 +1774,7 @@
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-800">${esc(p.Subject)}</span>
               <div class="flex items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-slate-100 text-slate-600">${esc(p.FileType || 'FILE')}</span>
-                ${state.user.role === 'Admin' ? `<button type="button" data-delete-type="presentation" data-delete-id="${esc(p.PresID)}" class="text-slate-400 hover:text-rose-600 p-1" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                ${canModifyItem(p, 'presentation') ? `<button type="button" data-edit-type="presentation" data-edit-id="${esc(p.PresID)}" class="text-slate-400 hover:text-indigo-600 p-1" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-delete-type="presentation" data-delete-id="${esc(p.PresID)}" class="text-slate-400 hover:text-rose-600 p-1" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
               </div>
             </div>
             <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-3 leading-snug">${esc(p.Topic)}</h3>
@@ -1500,7 +1824,7 @@
               </div>
               <div class="flex items-center gap-1">
                 <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-slate-100 text-slate-600">${esc(p.FileType || 'FILE')}</span>
-                ${state.user.role === 'Admin' ? `<button type="button" data-delete-type="paper" data-delete-id="${esc(p.PaperID)}" class="text-slate-400 hover:text-rose-600 p-1" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                ${canModifyItem(p, 'paper') ? `<button type="button" data-edit-type="paper" data-edit-id="${esc(p.PaperID)}" class="text-slate-400 hover:text-teal-600 p-1" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-delete-type="paper" data-delete-id="${esc(p.PaperID)}" class="text-slate-400 hover:text-rose-600 p-1" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
               </div>
             </div>
             <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-3 leading-snug">${esc(p.Title)}</h3>
@@ -1525,6 +1849,168 @@
           </div>
         </article>
       `).join('');
+      lucide.createIcons();
+    }
+
+    function renderClassTests() {
+      const q = (document.getElementById('testSearch').value || '').toLowerCase();
+      const cls = document.getElementById('testClassFilter').value;
+      const list = state.classTests.filter(t => {
+        const matchQ = (t.Title + ' ' + t.Subject + ' ' + (t.ChapterName || '') + ' ' + t.UploadedBy + ' ' + t.School).toLowerCase().includes(q);
+        const matchCls = !cls || String(t.ClassName) === String(cls);
+        return matchQ && matchCls;
+      });
+      const container = document.getElementById('testsList');
+      if (!list.length) {
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No class tests uploaded yet for this filter. Click "Upload Class Test" to share one.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(t => `
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4 hover:border-violet-300 transition">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-50 text-violet-800">Class ${esc(t.ClassName)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${esc(t.Subject)}</span>
+                ${String(t.HasSolutions) === 'Yes' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">With Solutions</span>' : ''}
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-slate-100 text-slate-600">${esc(t.FileType || 'FILE')}</span>
+                ${canModifyItem(t, 'test') ? `<button type="button" data-edit-type="test" data-edit-id="${esc(t.TestID)}" class="text-slate-400 hover:text-violet-600 p-1" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-delete-type="test" data-delete-id="${esc(t.TestID)}" class="text-slate-400 hover:text-rose-600 p-1" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+              </div>
+            </div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-3 leading-snug">${esc(t.Title)}</h3>
+            ${t.ChapterName ? `<p class="text-xs font-semibold text-violet-700 mt-1">${esc(t.ChapterName)}</p>` : ''}
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-500 mt-2">
+              ${t.MaxMarks ? `<span>${esc(t.MaxMarks)} Marks</span>` : ''}
+              ${t.Duration ? `<span>• ${esc(t.Duration)}</span>` : ''}
+            </div>
+            ${t.Notes ? `<p class="text-xs text-slate-600 mt-2 leading-relaxed">${esc(t.Notes)}</p>` : ''}
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-800 truncate">${esc(t.UploadedBy)}</div>
+              <div class="text-[11px] text-slate-500 truncate">${esc(t.School)}</div>
+            </div>
+            <a href="${esc(t.FileURL)}" target="_blank" rel="noopener noreferrer"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 text-xs font-bold transition">
+              <span>Open</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function renderSyllabus() {
+      const q = (document.getElementById('syllabusSearch').value || '').toLowerCase();
+      const cls = document.getElementById('syllabusClassFilter').value;
+      const list = state.syllabus.filter(y => {
+        const matchQ = (y.Title + ' ' + y.Subject + ' ' + y.Term + ' ' + (y.Notes || '')).toLowerCase().includes(q);
+        const matchCls = !cls || String(y.ClassName) === String(cls);
+        return matchQ && matchCls;
+      });
+      const container = document.getElementById('syllabusList');
+      if (!list.length) {
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No syllabus uploaded yet for this session.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(y => `
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4 hover:border-sky-300 transition">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800">Class ${esc(y.ClassName)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${esc(y.Term || 'Full Year')}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-slate-100 text-slate-600">${esc(y.FileType || 'FILE')}</span>
+                ${canModifyItem(y, 'syllabus') ? `<button type="button" data-edit-type="syllabus" data-edit-id="${esc(y.SyllabusID)}" class="text-slate-400 hover:text-sky-600 p-1" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-delete-type="syllabus" data-delete-id="${esc(y.SyllabusID)}" class="text-slate-400 hover:text-rose-600 p-1" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+              </div>
+            </div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-3 leading-snug">${esc(y.Title)}</h3>
+            <p class="text-xs font-semibold text-sky-700 mt-1">${esc(y.Subject)}</p>
+            ${y.Notes ? `<p class="text-xs text-slate-600 mt-2 leading-relaxed">${esc(y.Notes)}</p>` : ''}
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-800 truncate">${esc(y.UploadedBy)}</div>
+              <div class="text-[11px] text-slate-500 truncate">${esc(y.School)}</div>
+            </div>
+            <a href="${esc(y.FileURL)}" target="_blank" rel="noopener noreferrer"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-bold transition">
+              <span>Open</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function renderChat() {
+      const contactsEl = document.getElementById('chatContactsList');
+      const boxEl = document.getElementById('chatMessagesBox');
+      if (!contactsEl || !boxEl || !state.user) return;
+      const myEmail = String(state.user.email || '').toLowerCase();
+      const targetEmail = String(state.activeChatTarget.email || 'ALL').toLowerCase();
+
+      const peers = (state.directory || []).filter(u => String(u.email || '').toLowerCase() !== myEmail);
+      const groupActive = targetEmail === 'all';
+      contactsEl.innerHTML = `
+        <button type="button" data-chat-email="ALL" data-chat-name="All Teachers (Common Group)" data-chat-sub="Shared channel for all approved Science teachers"
+          class="w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-2.5 transition ${groupActive ? 'bg-blue-900 text-white' : 'hover:bg-slate-100 text-slate-800'}">
+          <span class="w-8 h-8 rounded-full ${groupActive ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-800'} flex items-center justify-center shrink-0"><i data-lucide="users" class="w-4 h-4"></i></span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate">All Teachers (Group)</div>
+            <div class="text-[10px] ${groupActive ? 'text-blue-200' : 'text-slate-500'} truncate">Common discussion lounge</div>
+          </div>
+        </button>
+        ${peers.map(u => {
+          const isAct = targetEmail === String(u.email || '').toLowerCase();
+          return `
+            <button type="button" data-chat-email="${esc(u.email)}" data-chat-name="${esc(u.name)}" data-chat-sub="${esc(u.school)} · ${esc(u.subject || 'Science')}"
+              class="w-full text-left px-3 py-2 rounded-xl flex items-center gap-2.5 transition ${isAct ? 'bg-blue-900 text-white' : 'hover:bg-slate-100 text-slate-800'}">
+              <span class="w-8 h-8 rounded-full ${isAct ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'} text-xs font-bold flex items-center justify-center shrink-0">${esc((u.name || 'T').charAt(0).toUpperCase())}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${esc(u.name)}</div>
+                <div class="text-[10px] ${isAct ? 'text-blue-200' : 'text-slate-500'} truncate">${esc(u.school)}</div>
+              </div>
+            </button>
+          `;
+        }).join('')}
+      `;
+
+      document.getElementById('activeChatTitle').textContent = state.activeChatTarget.name;
+      document.getElementById('activeChatSubtitle').textContent = state.activeChatTarget.subtitle || '';
+      document.getElementById('activeChatBadge').textContent = groupActive ? 'Group' : 'Direct Message';
+
+      const filtered = (state.messages || []).filter(m => {
+        const rec = String(m.RecipientEmail || 'ALL').toLowerCase();
+        const snd = String(m.SenderEmail || '').toLowerCase();
+        if (groupActive) return rec === 'all';
+        return (snd === myEmail && rec === targetEmail) || (snd === targetEmail && rec === myEmail);
+      });
+
+      if (!filtered.length) {
+        boxEl.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400 text-center px-4">No messages yet. Start the conversation below!</div>`;
+      } else {
+        boxEl.innerHTML = filtered.map(m => {
+          const isMe = String(m.SenderEmail || '').toLowerCase() === myEmail;
+          const timeStr = m.CreatedAt ? new Date(m.CreatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+          return `
+            <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[82%] rounded-2xl px-3.5 py-2.5 shadow-sm ${isMe ? 'bg-blue-900 text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'}">
+                ${!isMe ? `<div class="text-[10px] font-bold text-blue-700 mb-0.5">${esc(m.SenderName)} <span class="font-normal text-slate-400">· ${esc(m.SenderSchool || '')}</span></div>` : ''}
+                <p class="text-xs sm:text-sm leading-relaxed whitespace-pre-line">${esc(m.Message)}</p>
+                <div class="text-[10px] mt-1 text-right ${isMe ? 'text-blue-200' : 'text-slate-400'}">${esc(timeStr)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        boxEl.scrollTop = boxEl.scrollHeight;
+      }
       lucide.createIcons();
     }
 
@@ -1771,8 +2257,8 @@
         document.querySelectorAll('.nav-tab-btn').forEach(b => {
           const active = b.dataset.tab === state.activeTab;
           b.className = active
-            ? 'nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 bg-blue-900 text-white shadow-sm transition'
-            : 'nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition';
+            ? 'nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-blue-900 text-white shadow-sm transition'
+            : 'nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition';
           if (b.id === 'adminNavTab' && state.user && state.user.role !== 'Admin') b.classList.add('hidden');
         });
         document.querySelectorAll('.mobile-nav-btn').forEach(b => {
@@ -1818,6 +2304,143 @@
       document.getElementById('paperSearch').addEventListener('input', renderQuestionPapers);
       document.getElementById('paperClassFilter').addEventListener('change', renderQuestionPapers);
       document.getElementById('paperExamFilter').addEventListener('change', renderQuestionPapers);
+      document.getElementById('testSearch').addEventListener('input', renderClassTests);
+      document.getElementById('testClassFilter').addEventListener('change', renderClassTests);
+      document.getElementById('syllabusSearch').addEventListener('input', renderSyllabus);
+      document.getElementById('syllabusClassFilter').addEventListener('change', renderSyllabus);
+
+      document.querySelectorAll('input[name="testUploadMode"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          const isFile = radio.value === 'file';
+          document.getElementById('testFileBox').classList.toggle('hidden', !isFile);
+          document.getElementById('testLinkBox').classList.toggle('hidden', isFile);
+        });
+      });
+
+      document.querySelectorAll('input[name="syllabusUploadMode"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          const isFile = radio.value === 'file';
+          document.getElementById('syllabusFileBox').classList.toggle('hidden', !isFile);
+          document.getElementById('syllabusLinkBox').classList.toggle('hidden', isFile);
+        });
+      });
+
+      document.getElementById('testForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('saveTestBtn');
+        const editId = document.getElementById('testEditId').value;
+        btn.disabled = true;
+        btn.textContent = editId ? 'Saving...' : 'Uploading...';
+        try {
+          const mode = document.querySelector('input[name="testUploadMode"]:checked').value;
+          const payload = {
+            sessionYear: state.activeSession,
+            className: document.getElementById('testClass').value,
+            subject: document.getElementById('testSubject').value.trim(),
+            chapterName: document.getElementById('testChapter').value.trim(),
+            title: document.getElementById('testTitle').value.trim(),
+            maxMarks: document.getElementById('testMarks').value.trim(),
+            duration: document.getElementById('testDuration').value.trim(),
+            hasSolutions: document.getElementById('testSolutions').checked,
+            notes: document.getElementById('testNotes').value.trim()
+          };
+          if (mode === 'file') {
+            const file = document.getElementById('testFileInput').files[0];
+            if (file) {
+              if (file.size > 15 * 1024 * 1024) { showToast('File exceeds 15 MB. Please use the Paste Drive Link option.', 'error'); return; }
+              payload.fileBase64 = await readFileAsBase64(file);
+              payload.fileName = file.name;
+              payload.mimeType = file.type;
+            } else if (!editId) { showToast('Please select a file to upload.', 'error'); return; }
+          } else {
+            payload.fileUrl = document.getElementById('testLinkInput').value.trim();
+            if (!payload.fileUrl && !editId) { showToast('Please enter a valid Drive link.', 'error'); return; }
+          }
+          const res = editId
+            ? await apiCall('editItem', { itemType: 'test', itemId: editId, ...payload })
+            : await apiCall('addClassTest', payload);
+          if (!res.ok) { showToast(res.error, 'error'); return; }
+          showToast(res.message, 'success');
+          e.target.reset();
+          closeModal('testModal');
+          await loadSessionData(state.activeSession, false);
+        } catch (err) { showToast(err.message, 'error'); }
+        finally { btn.disabled = false; btn.textContent = editId ? 'Save Changes' : 'Upload Class Test'; }
+      });
+
+      document.getElementById('syllabusForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('saveSyllabusBtn');
+        const editId = document.getElementById('syllabusEditId').value;
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        try {
+          const mode = document.querySelector('input[name="syllabusUploadMode"]:checked').value;
+          const payload = {
+            sessionYear: state.activeSession,
+            className: document.getElementById('syllabusClass').value,
+            subject: document.getElementById('syllabusSubject').value.trim(),
+            term: document.getElementById('syllabusTerm').value,
+            title: document.getElementById('syllabusTitle').value.trim(),
+            notes: document.getElementById('syllabusNotes').value.trim()
+          };
+          if (mode === 'file') {
+            const file = document.getElementById('syllabusFileInput').files[0];
+            if (file) {
+              if (file.size > 15 * 1024 * 1024) { showToast('File exceeds 15 MB. Please use the Paste Drive Link option.', 'error'); return; }
+              payload.fileBase64 = await readFileAsBase64(file);
+              payload.fileName = file.name;
+              payload.mimeType = file.type;
+            } else if (!editId) { showToast('Please select a file to upload.', 'error'); return; }
+          } else {
+            payload.fileUrl = document.getElementById('syllabusLinkInput').value.trim();
+            if (!payload.fileUrl && !editId) { showToast('Please enter a valid Drive link.', 'error'); return; }
+          }
+          const res = editId
+            ? await apiCall('editItem', { itemType: 'syllabus', itemId: editId, ...payload })
+            : await apiCall('addSyllabus', payload);
+          if (!res.ok) { showToast(res.error, 'error'); return; }
+          showToast(res.message, 'success');
+          e.target.reset();
+          closeModal('syllabusModal');
+          await loadSessionData(state.activeSession, false);
+        } catch (err) { showToast(err.message, 'error'); }
+        finally { btn.disabled = false; btn.textContent = 'Save Syllabus'; }
+      });
+
+      document.getElementById('refreshChatBtn').addEventListener('click', async () => {
+        try {
+          const res = await apiCall('getMessages', { sessionYear: state.activeSession });
+          if (res.ok) {
+            state.messages = res.messages || [];
+            state.directory = res.directory || [];
+            renderChat();
+            showToast('Messages refreshed.', 'info');
+          }
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+
+      document.getElementById('chatSendForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('chatInput');
+        const text = input.value.trim();
+        if (!text) return;
+        const btn = document.getElementById('chatSendBtn');
+        btn.disabled = true;
+        try {
+          const res = await apiCall('sendMessage', {
+            sessionYear: state.activeSession,
+            recipientEmail: state.activeChatTarget.email,
+            recipientName: state.activeChatTarget.name,
+            message: text
+          });
+          if (!res.ok) { showToast(res.error, 'error'); return; }
+          input.value = '';
+          if (res.messages) state.messages = res.messages;
+          renderChat();
+        } catch (err) { showToast(err.message, 'error'); }
+        finally { btn.disabled = false; }
+      });
 
       // Discussion category pills
       document.querySelectorAll('.disc-cat-btn').forEach(btn => {
@@ -1840,12 +2463,35 @@
         openModal('seminarModal');
       });
       document.getElementById('openPresModalBtn').addEventListener('click', () => {
+        document.getElementById('presForm').reset();
+        document.getElementById('presEditId').value = '';
+        document.getElementById('presModalTitle').textContent = 'Upload Presentation / Teaching Content';
+        document.getElementById('savePresBtn').textContent = 'Upload Content';
         document.getElementById('presSubject').value = state.user.subject || '';
         openModal('presModal');
       });
       document.getElementById('openPaperModalBtn').addEventListener('click', () => {
+        document.getElementById('paperForm').reset();
+        document.getElementById('paperEditId').value = '';
+        document.getElementById('paperModalTitle').textContent = 'Upload Class-wise Question Paper';
+        document.getElementById('savePaperBtn').textContent = 'Upload Paper';
         document.getElementById('paperSubject').value = state.user.subject || 'Science';
         openModal('paperModal');
+      });
+      document.getElementById('openTestModalBtn').addEventListener('click', () => {
+        document.getElementById('testForm').reset();
+        document.getElementById('testEditId').value = '';
+        document.getElementById('testModalTitle').textContent = 'Upload Class-wise Class Test';
+        document.getElementById('saveTestBtn').textContent = 'Upload Class Test';
+        document.getElementById('testSubject').value = state.user.subject || 'Science';
+        openModal('testModal');
+      });
+      document.getElementById('openSyllabusModalBtn').addEventListener('click', () => {
+        document.getElementById('syllabusForm').reset();
+        document.getElementById('syllabusEditId').value = '';
+        document.getElementById('syllabusModalTitle').textContent = 'Add Official Syllabus';
+        document.getElementById('saveSyllabusBtn').textContent = 'Save Syllabus';
+        openModal('syllabusModal');
       });
       document.getElementById('openPlanModalBtn').addEventListener('click', () => openModal('planModal'));
       document.getElementById('openDiscModalBtn').addEventListener('click', () => openModal('discModal'));
@@ -1895,22 +2541,29 @@
             notes: document.getElementById('paperNotes').value.trim()
           };
 
+          const editId = document.getElementById('paperEditId').value;
           if (mode === 'file') {
             const file = document.getElementById('paperFileInput').files[0];
-            if (!file) { showToast('Please select a file to upload.', 'error'); return; }
-            if (file.size > 15 * 1024 * 1024) {
-              showToast('File exceeds 15 MB. Please use the Paste Drive Link option.', 'error');
+            if (file) {
+              if (file.size > 15 * 1024 * 1024) {
+                showToast('File exceeds 15 MB. Please use the Paste Drive Link option.', 'error');
+                return;
+              }
+              payload.fileBase64 = await readFileAsBase64(file);
+              payload.fileName = file.name;
+              payload.mimeType = file.type;
+            } else if (!editId) {
+              showToast('Please select a file to upload.', 'error');
               return;
             }
-            payload.fileBase64 = await readFileAsBase64(file);
-            payload.fileName = file.name;
-            payload.mimeType = file.type;
           } else {
             payload.fileUrl = document.getElementById('paperLinkInput').value.trim();
-            if (!payload.fileUrl) { showToast('Please enter a valid Drive link.', 'error'); return; }
+            if (!payload.fileUrl && !editId) { showToast('Please enter a valid Drive link.', 'error'); return; }
           }
 
-          const res = await apiCall('addQuestionPaper', payload);
+          const res = editId
+            ? await apiCall('editItem', { itemType: 'paper', itemId: editId, ...payload })
+            : await apiCall('addQuestionPaper', payload);
           if (!res.ok) { showToast(res.error, 'error'); return; }
           showToast(res.message, 'success');
           e.target.reset();
@@ -1969,23 +2622,29 @@
             summary: document.getElementById('presSummary').value
           };
 
+          const editId = document.getElementById('presEditId').value;
           if (mode === 'file') {
             const file = document.getElementById('presFileInput').files[0];
-            if (!file) { showToast('Please select a file to upload.', 'error'); return; }
-            if (file.size > 15 * 1024 * 1024) {
-              showToast('File exceeds 15 MB. Please use the Paste Drive Link option.', 'error');
+            if (file) {
+              if (file.size > 15 * 1024 * 1024) {
+                showToast('File exceeds 15 MB. Please use the Paste Drive Link option.', 'error');
+                return;
+              }
+              payload.fileBase64 = await readFileAsBase64(file);
+              payload.fileName = file.name;
+              payload.mimeType = file.type;
+            } else if (!editId) {
+              showToast('Please select a file to upload.', 'error');
               return;
             }
-            const base64 = await readFileAsBase64(file);
-            payload.fileBase64 = base64;
-            payload.fileName = file.name;
-            payload.mimeType = file.type;
           } else {
             payload.fileUrl = document.getElementById('presLinkInput').value.trim();
-            if (!payload.fileUrl) { showToast('Please enter a valid Drive or PPT link.', 'error'); return; }
+            if (!payload.fileUrl && !editId) { showToast('Please enter a valid Drive or PPT link.', 'error'); return; }
           }
 
-          const res = await apiCall('addPresentation', payload);
+          const res = editId
+            ? await apiCall('editItem', { itemType: 'presentation', itemId: editId, ...payload })
+            : await apiCall('addPresentation', payload);
           if (!res.ok) { showToast(res.error, 'error'); return; }
           showToast(res.message, 'success');
           e.target.reset();
@@ -2108,9 +2767,38 @@
           return;
         }
 
+        const pwBtn = e.target.closest('[data-toggle-password]');
+        if (pwBtn) {
+          const inp = document.getElementById(pwBtn.dataset.togglePassword);
+          if (inp) {
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            pwBtn.innerHTML = show ? '<i data-lucide="eye-off" class="w-4 h-4"></i>' : '<i data-lucide="eye" class="w-4 h-4"></i>';
+            lucide.createIcons();
+          }
+          return;
+        }
+
+        const chatContactBtn = e.target.closest('[data-chat-email]');
+        if (chatContactBtn) {
+          state.activeChatTarget = {
+            email: chatContactBtn.dataset.chatEmail,
+            name: chatContactBtn.dataset.chatName,
+            subtitle: chatContactBtn.dataset.chatSub
+          };
+          renderChat();
+          return;
+        }
+
+        const editBtn = e.target.closest('[data-edit-id]');
+        if (editBtn) {
+          openEditModal(editBtn.dataset.editType, editBtn.dataset.editId);
+          return;
+        }
+
         const delBtn = e.target.closest('[data-delete-id]');
         if (delBtn) {
-          const res = await apiCall('adminDeleteItem', {
+          const res = await apiCall('deleteItem', {
             itemType: delBtn.dataset.deleteType,
             itemId: delBtn.dataset.deleteId
           });
@@ -2136,6 +2824,72 @@
           } else showToast(res.error, 'error');
         }
       });
+    }
+
+    function openEditModal(itemType, itemId) {
+      if (itemType === 'presentation') {
+        const item = state.presentations.find(x => x.PresID === itemId);
+        if (!item) return;
+        document.getElementById('presForm').reset();
+        document.getElementById('presEditId').value = item.PresID;
+        document.getElementById('presModalTitle').textContent = 'Edit Presentation';
+        document.getElementById('savePresBtn').textContent = 'Save Changes';
+        document.getElementById('presTopic').value = item.Topic || '';
+        document.getElementById('presSubject').value = item.Subject || '';
+        document.getElementById('presSeminarSelect').value = item.SeminarID || 'GENERAL';
+        document.getElementById('presSummary').value = item.Summary || '';
+        document.getElementById('presLinkInput').value = item.FileURL || '';
+        openModal('presModal');
+      } else if (itemType === 'paper') {
+        const item = state.questionPapers.find(x => x.PaperID === itemId);
+        if (!item) return;
+        document.getElementById('paperForm').reset();
+        document.getElementById('paperEditId').value = item.PaperID;
+        document.getElementById('paperModalTitle').textContent = 'Edit Question Paper';
+        document.getElementById('savePaperBtn').textContent = 'Save Changes';
+        document.getElementById('paperTitle').value = item.Title || '';
+        document.getElementById('paperClass').value = item.ClassName || '10';
+        document.getElementById('paperSubject').value = item.Subject || '';
+        document.getElementById('paperExamType').value = item.ExamType || 'Unit Test';
+        document.getElementById('paperSet').value = item.SetNo || '';
+        document.getElementById('paperMarks').value = item.MaxMarks || '';
+        document.getElementById('paperDuration').value = item.Duration || '';
+        document.getElementById('paperAnswerKey').checked = String(item.HasAnswerKey) === 'Yes';
+        document.getElementById('paperNotes').value = item.Notes || '';
+        document.getElementById('paperLinkInput').value = item.FileURL || '';
+        openModal('paperModal');
+      } else if (itemType === 'test') {
+        const item = state.classTests.find(x => x.TestID === itemId);
+        if (!item) return;
+        document.getElementById('testForm').reset();
+        document.getElementById('testEditId').value = item.TestID;
+        document.getElementById('testModalTitle').textContent = 'Edit Class Test';
+        document.getElementById('saveTestBtn').textContent = 'Save Changes';
+        document.getElementById('testTitle').value = item.Title || '';
+        document.getElementById('testClass').value = item.ClassName || '10';
+        document.getElementById('testSubject').value = item.Subject || '';
+        document.getElementById('testChapter').value = item.ChapterName || '';
+        document.getElementById('testMarks').value = item.MaxMarks || '';
+        document.getElementById('testDuration').value = item.Duration || '';
+        document.getElementById('testSolutions').checked = String(item.HasSolutions) === 'Yes';
+        document.getElementById('testNotes').value = item.Notes || '';
+        document.getElementById('testLinkInput').value = item.FileURL || '';
+        openModal('testModal');
+      } else if (itemType === 'syllabus') {
+        const item = state.syllabus.find(x => x.SyllabusID === itemId);
+        if (!item) return;
+        document.getElementById('syllabusForm').reset();
+        document.getElementById('syllabusEditId').value = item.SyllabusID;
+        document.getElementById('syllabusModalTitle').textContent = 'Edit Syllabus';
+        document.getElementById('saveSyllabusBtn').textContent = 'Save Changes';
+        document.getElementById('syllabusTitle').value = item.Title || '';
+        document.getElementById('syllabusClass').value = item.ClassName || '10';
+        document.getElementById('syllabusSubject').value = item.Subject || '';
+        document.getElementById('syllabusTerm').value = item.Term || 'Full Year';
+        document.getElementById('syllabusNotes').value = item.Notes || '';
+        document.getElementById('syllabusLinkInput').value = item.FileURL || '';
+        openModal('syllabusModal');
+      }
     }
 
     function readFileAsBase64(file) {
