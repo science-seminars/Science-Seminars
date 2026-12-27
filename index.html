@@ -284,6 +284,7 @@
             class="flex-1 min-w-0 bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
             <option value="seminars">Seminars &amp; Minutes</option>
             <option value="presentations">Presentations</option>
+            <option value="photos">Seminar Photos</option>
             <option value="papers">Question Papers</option>
             <option value="tests">Class Tests</option>
             <option value="syllabus">Syllabus</option>
@@ -306,6 +307,10 @@
           <button type="button" data-tab="presentations" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
             <i data-lucide="file-sliders" class="w-3.5 h-3.5"></i>
             <span>Presentations</span>
+          </button>
+          <button type="button" data-tab="photos" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+            <span>Photos</span>
           </button>
           <button type="button" data-tab="papers" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
             <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
@@ -432,6 +437,23 @@
           </button>
         </div>
         <div id="presentationsList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB: SEMINAR PHOTOS GALLERY -->
+      <section id="tab-photos" class="tab-panel hidden space-y-4 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="photoSearch" placeholder="Search photo caption, teacher, school..."
+              class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-pink-600" />
+          </div>
+          <button type="button" id="openPhotoModalBtn"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-pink-700 hover:bg-pink-800 text-white text-sm font-semibold shadow-sm transition shrink-0">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+            <span>Upload Seminar Photo</span>
+          </button>
+        </div>
+        <div id="photosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
       </section>
 
       <!-- TAB: QUESTION PAPERS (CLASS-WISE) -->
@@ -611,6 +633,92 @@
 
       <!-- TAB 5: ADMIN PANEL -->
       <section id="tab-admin" class="tab-panel hidden space-y-6 fade-in">
+        <!-- Super Admin Only (admin@davportal.edu.in) Activity & Usage Analytics -->
+        <div id="superAdminAnalyticsBox" class="hidden space-y-4">
+          <div class="bg-gradient-to-r from-slate-900 to-blue-950 text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-400/20 text-amber-300">Main Admin Exclusive</span>
+              <h2 class="text-lg font-extrabold mt-1">Portal Usage &amp; Activity Analytics</h2>
+              <p class="text-xs text-blue-200">Live log of who logged in, when they visited, and which content they opened or uploaded.</p>
+            </div>
+            <button type="button" id="refreshActivityBtn" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold inline-flex items-center gap-1.5 self-start sm:self-center">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Refresh Analytics</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4">
+              <p class="text-xs text-slate-500 font-medium">Total Logins</p>
+              <p id="anaTotalLogins" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4">
+              <p class="text-xs text-slate-500 font-medium">Unique Active Teachers</p>
+              <p id="anaUniqueUsers" class="text-2xl font-extrabold text-blue-900 mt-0.5">0</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4">
+              <p class="text-xs text-slate-500 font-medium">Files Opened / Viewed</p>
+              <p id="anaFilesOpened" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4">
+              <p class="text-xs text-slate-500 font-medium">Active Today</p>
+              <p id="anaActiveToday" class="text-2xl font-extrabold text-amber-600 mt-0.5">0</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Teacher-wise Summary -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="p-4 border-b border-slate-100">
+                <h3 class="text-sm font-bold text-slate-900">Teacher-wise Activity Summary</h3>
+              </div>
+              <div class="overflow-x-auto max-h-80 overflow-y-auto custom-scroll">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-50 text-[10px] uppercase text-slate-500 border-b border-slate-200">
+                      <th class="py-2.5 px-3">Teacher</th>
+                      <th class="py-2.5 px-2 text-center">Logins</th>
+                      <th class="py-2.5 px-2 text-center">Viewed</th>
+                      <th class="py-2.5 px-3 text-right">Last Seen</th>
+                    </tr>
+                  </thead>
+                  <tbody id="anaUserStatsBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Detailed Activity Feed -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-slate-900">Detailed Activity Log</h3>
+                <div class="flex items-center gap-2">
+                  <input type="text" id="anaSearchInput" placeholder="Search teacher or file..."
+                    class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600" />
+                  <select id="anaActionFilter" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white font-medium">
+                    <option value="">All Actions</option>
+                    <option value="LOGIN">Login</option>
+                    <option value="OPEN_FILE">Opened File</option>
+                    <option value="VIEW_TAB">Viewed Section</option>
+                    <option value="UPLOAD">Uploaded Content</option>
+                  </select>
+                </div>
+              </div>
+              <div class="overflow-x-auto max-h-80 overflow-y-auto custom-scroll">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-50 text-[10px] uppercase text-slate-500 border-b border-slate-200">
+                      <th class="py-2.5 px-3">Date &amp; Time</th>
+                      <th class="py-2.5 px-3">Teacher</th>
+                      <th class="py-2.5 px-2">Action</th>
+                      <th class="py-2.5 px-3">Content / Details</th>
+                    </tr>
+                  </thead>
+                  <tbody id="anaLogsBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- User & Role Management -->
           <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -703,10 +811,11 @@
   <div id="seminarModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-bold text-slate-900">Log Seminar &amp; Minutes of Meeting</h3>
+        <h3 id="seminarModalTitle" class="font-bold text-slate-900">Log Seminar &amp; Minutes of Meeting</h3>
         <button type="button" data-close-modal="seminarModal" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="seminarForm" class="p-5 space-y-3.5 overflow-y-auto custom-scroll">
+        <input type="hidden" id="semEditId" value="" />
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Seminar Title</label>
           <input type="text" id="semTitle" required placeholder="e.g. NEP 2020 Competency-Based Science Workshop"
@@ -735,9 +844,32 @@
             class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"></textarea>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Minutes of Meeting (Seminar Highlights & Decisions)</label>
-          <textarea id="semMinutes" rows="4" required placeholder="Enter key highlights, decisions, and takeaways..."
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Minutes of Meeting (Seminar Highlights &amp; Decisions)</label>
+          <textarea id="semMinutes" rows="3" required placeholder="Enter key highlights, decisions, and takeaways..."
             class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"></textarea>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs font-semibold text-slate-700">Attach Seminar PDF / Report (Optional)</span>
+            <div class="flex items-center gap-3 text-xs font-semibold">
+              <label class="flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="semUploadMode" value="file" checked class="text-blue-700" />
+                Upload PDF (Max 15 MB)
+              </label>
+              <label class="flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="semUploadMode" value="link" class="text-blue-700" />
+                Drive Link
+              </label>
+            </div>
+          </div>
+          <div id="semFileBox">
+            <input type="file" id="semFileInput" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg"
+              class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-100 file:text-blue-800 hover:file:bg-blue-200" />
+          </div>
+          <div id="semLinkBox" class="hidden">
+            <input type="url" id="semLinkInput" placeholder="https://drive.google.com/file/d/..."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+          </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" data-close-modal="seminarModal" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
@@ -916,6 +1048,81 @@
           <button type="submit" id="savePaperBtn" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold">Upload Paper</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal: Upload / Edit Seminar Photo -->
+  <div id="photoModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="photoModalTitle" class="font-bold text-slate-900">Upload Seminar Photo</h3>
+        <button type="button" data-close-modal="photoModal" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="photoForm" class="p-5 space-y-3.5 overflow-y-auto custom-scroll">
+        <input type="hidden" id="photoEditId" value="" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Photo Caption / Moment</label>
+          <input type="text" id="photoCaption" required placeholder="e.g. Group Photo — Annual Science Seminar 2026"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-pink-600 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Event Date</label>
+            <input type="date" id="photoDate" required
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-pink-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Linked Seminar</label>
+            <select id="photoSeminarSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-pink-600 focus:outline-none">
+              <option value="GENERAL">General Seminar Moment</option>
+            </select>
+          </div>
+        </div>
+        <div id="photoUploadWrap" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center gap-4 text-xs font-semibold">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="photoUploadMode" value="file" checked class="text-pink-700" />
+              Upload Photo (JPG / PNG)
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="photoUploadMode" value="link" class="text-pink-700" />
+              Image / Drive Link
+            </label>
+          </div>
+          <div id="photoFileBox">
+            <input type="file" id="photoFileInput" accept="image/*"
+              class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-pink-100 file:text-pink-800 hover:file:bg-pink-200" />
+            <p class="text-[11px] text-slate-500 mt-1">Saved automatically to `DAV_Seminars / Session / Photos`.</p>
+          </div>
+          <div id="photoLinkBox" class="hidden">
+            <input type="url" id="photoLinkInput" placeholder="https://..."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-pink-600 focus:outline-none" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="photoModal" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" id="savePhotoBtn" class="px-5 py-2 rounded-xl bg-pink-700 hover:bg-pink-800 text-white text-sm font-semibold">Upload Photo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Lightbox Photo Viewer -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-slate-950 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-white/10">
+      <div class="px-4 py-3 flex items-center justify-between border-b border-white/10 text-white">
+        <div class="min-w-0">
+          <h3 id="lightboxCaption" class="text-sm font-bold truncate"></h3>
+          <p id="lightboxMeta" class="text-[11px] text-slate-300 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="lightboxFullLink" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white">Open Full</a>
+          <button type="button" data-close-modal="lightboxModal" class="p-1 text-slate-300 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+      <div class="bg-black flex items-center justify-center max-h-[75vh] overflow-hidden">
+        <img id="lightboxImg" src="" alt="Seminar Photo" class="max-w-full max-h-[75vh] object-contain" />
+      </div>
     </div>
   </div>
 
@@ -1324,6 +1531,8 @@
       questionPapers: [],
       classTests: [],
       syllabus: [],
+      photos: [],
+      analytics: { summary: {}, userStats: [], recentLogs: [] },
       messages: [],
       directory: [],
       activeChatTarget: { email: 'ALL', name: 'All Teachers (Common Group)', subtitle: 'Shared channel for all approved Science teachers' },
@@ -1656,6 +1865,7 @@
       state.questionPapers = data.questionPapers || [];
       state.classTests = data.classTests || [];
       state.syllabus = data.syllabus || [];
+      state.photos = data.photos || [];
       state.messages = data.messages || [];
       state.directory = data.directory || [];
       state.plans = data.plans || [];
@@ -1669,8 +1879,10 @@
 
       // Populate Linked Seminar Dropdown in Presentation Modal
       const presSemSel = document.getElementById('presSeminarSelect');
-      presSemSel.innerHTML = '<option value="GENERAL">General / Open Resource</option>' +
-        state.seminars.map(s => `<option value="${esc(s.SeminarID)}">${esc(s.Title)} (${esc(s.Date)})</option>`).join('');
+      const semOpts = state.seminars.map(s => `<option value="${esc(s.SeminarID)}">${esc(s.Title)} (${esc(s.Date)})</option>`).join('');
+      presSemSel.innerHTML = '<option value="GENERAL">General / Open Resource</option>' + semOpts;
+      const photoSemSel = document.getElementById('photoSeminarSelect');
+      if (photoSemSel) photoSemSel.innerHTML = '<option value="GENERAL">General Seminar Moment</option>' + semOpts;
 
       // Populate Subject Filter
       const subjects = [...new Set(state.presentations.map(p => p.Subject).filter(Boolean))].sort();
@@ -1685,6 +1897,7 @@
       renderQuestionPapers();
       renderClassTests();
       renderSyllabus();
+      renderPhotos();
       renderChat();
       renderPlans();
       renderDiscussions();
@@ -1731,7 +1944,7 @@
                 <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
                   ${esc(s.AttendanceCount || 0)} Teachers
                 </span>
-                ${state.user.role === 'Admin' ? `<button type="button" data-delete-type="seminar" data-delete-id="${esc(s.SeminarID)}" class="text-slate-400 hover:text-rose-600 p-1" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                ${canModifyItem(s, 'seminar') ? `<button type="button" data-edit-type="seminar" data-edit-id="${esc(s.SeminarID)}" class="text-slate-400 hover:text-blue-600 p-1" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-delete-type="seminar" data-delete-id="${esc(s.SeminarID)}" class="text-slate-400 hover:text-rose-600 p-1" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
               </div>
             </div>
             <h3 class="text-base font-bold text-slate-900 mt-3">${esc(s.Title)}</h3>
@@ -1749,9 +1962,12 @@
               </div>
             </div>
           </div>
-          <div class="text-[11px] text-slate-400 flex items-center justify-between pt-1">
-            <span>Logged by ${esc(s.CreatedBy)}</span>
-            <span class="font-mono">${esc(s.SessionYear)}</span>
+          <div class="text-[11px] text-slate-400 flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+            <span class="truncate">Logged by ${esc(s.CreatedBy)}</span>
+            <div class="flex items-center gap-2 shrink-0">
+              ${s.FileURL ? `<a href="${esc(s.FileURL)}" target="_blank" rel="noopener noreferrer" data-track-open="Seminar PDF: ${esc(s.Title)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold transition"><i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>Open ${esc(s.FileType || 'PDF')}</span></a>` : ''}
+              <span class="font-mono">${esc(s.SessionYear)}</span>
+            </div>
           </div>
         </article>
       `).join('');
@@ -1764,7 +1980,7 @@
       if (itemType === 'syllabus') return state.user.role === 'Coordinator';
       const myEmail = String(state.user.email || '').toLowerCase();
       const myName = String(state.user.name || '').trim().toLowerCase();
-      const emails = [item.UploadedByEmail, item.UploadedBy, item.AuthorEmail].filter(Boolean).map(v => String(v).trim().toLowerCase());
+      const emails = [item.UploadedByEmail, item.CreatedByEmail, item.UploadedBy, item.AuthorEmail].filter(Boolean).map(v => String(v).trim().toLowerCase());
       if (emails.includes(myEmail)) return true;
       const names = [item.UploadedBy, item.Presenter].filter(Boolean).map(v => String(v).trim().toLowerCase());
       return names.includes(myName);
@@ -1803,7 +2019,7 @@
               <div class="text-xs font-semibold text-slate-800 truncate">${esc(p.Presenter)}</div>
               <div class="text-[11px] text-slate-500 truncate">${esc(p.School)}</div>
             </div>
-            <a href="${esc(p.FileURL)}" target="_blank" rel="noopener noreferrer"
+            <a href="${esc(p.FileURL)}" target="_blank" rel="noopener noreferrer" data-track-open="Presentation: ${esc(p.Topic)}"
               class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition">
               <span>Open</span>
               <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
@@ -1859,7 +2075,7 @@
               <div class="text-xs font-semibold text-slate-800 truncate">${esc(p.UploadedBy)}</div>
               <div class="text-[11px] text-slate-500 truncate">${esc(p.School)}</div>
             </div>
-            <a href="${esc(p.FileURL)}" target="_blank" rel="noopener noreferrer"
+            <a href="${esc(p.FileURL)}" target="_blank" rel="noopener noreferrer" data-track-open="Question Paper (Class ${esc(p.ClassName)}): ${esc(p.Title)}"
               class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-bold transition">
               <span>Open</span>
               <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
@@ -1910,7 +2126,7 @@
               <div class="text-xs font-semibold text-slate-800 truncate">${esc(t.UploadedBy)}</div>
               <div class="text-[11px] text-slate-500 truncate">${esc(t.School)}</div>
             </div>
-            <a href="${esc(t.FileURL)}" target="_blank" rel="noopener noreferrer"
+            <a href="${esc(t.FileURL)}" target="_blank" rel="noopener noreferrer" data-track-open="Class Test (Class ${esc(t.ClassName)}): ${esc(t.Title)}"
               class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 text-xs font-bold transition">
               <span>Open</span>
               <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
@@ -1956,7 +2172,7 @@
               <div class="text-xs font-semibold text-slate-800 truncate">${esc(y.UploadedBy)}</div>
               <div class="text-[11px] text-slate-500 truncate">${esc(y.School)}</div>
             </div>
-            <a href="${esc(y.FileURL)}" target="_blank" rel="noopener noreferrer"
+            <a href="${esc(y.FileURL)}" target="_blank" rel="noopener noreferrer" data-track-open="Syllabus (Class ${esc(y.ClassName)}): ${esc(y.Title)}"
               class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-bold transition">
               <span>Open</span>
               <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
@@ -1965,6 +2181,110 @@
         </article>
       `).join('');
       lucide.createIcons();
+    }
+
+    function isMainAdmin() {
+      return Boolean(state.user && String(state.user.email || '').toLowerCase() === 'admin@davportal.edu.in');
+    }
+
+    function trackActivity(eventType, itemTitle) {
+      if (!state.user || !state.token) return;
+      apiCall('logEvent', { eventType, itemTitle, sessionYear: state.activeSession }).catch(() => {});
+    }
+
+    function renderPhotos() {
+      const q = (document.getElementById('photoSearch').value || '').toLowerCase();
+      const list = (state.photos || []).filter(p =>
+        (p.Caption + ' ' + p.UploadedBy + ' ' + p.School + ' ' + (p.EventDate || '')).toLowerCase().includes(q)
+      );
+      const grid = document.getElementById('photosGrid');
+      if (!grid) return;
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No seminar photos uploaded yet for session ${esc(state.activeSession)}. Click "Upload Seminar Photo" to share moments!</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(p => `
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition">
+          <button type="button" data-open-lightbox="${esc(p.PhotoID)}" class="aspect-[4/3] w-full bg-slate-100 overflow-hidden relative group cursor-pointer">
+            <img src="${esc(p.ImageURL)}" alt="${esc(p.Caption)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          </button>
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-start justify-between gap-1.5">
+                <h3 class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${esc(p.Caption)}</h3>
+                ${canModifyItem(p, 'photo') ? `<div class="flex items-center shrink-0"><button type="button" data-edit-type="photo" data-edit-id="${esc(p.PhotoID)}" class="text-slate-400 hover:text-pink-600 p-1" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-delete-type="photo" data-delete-id="${esc(p.PhotoID)}" class="text-slate-400 hover:text-rose-600 p-1" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>` : ''}
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">${esc(p.EventDate || '')}</p>
+            </div>
+            <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 truncate">
+              By <span class="font-semibold text-slate-700">${esc(p.UploadedBy)}</span> · ${esc(p.School)}
+            </div>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    async function loadSuperAdminAnalytics() {
+      const box = document.getElementById('superAdminAnalyticsBox');
+      if (!box) return;
+      if (!isMainAdmin()) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      try {
+        const res = await apiCall('superAdminGetActivity');
+        if (!res.ok) return;
+        state.analytics = res;
+        document.getElementById('anaTotalLogins').textContent = res.summary.totalLogins || 0;
+        document.getElementById('anaUniqueUsers').textContent = res.summary.uniqueActiveUsers || 0;
+        document.getElementById('anaFilesOpened').textContent = res.summary.totalFileOpens || 0;
+        document.getElementById('anaActiveToday').textContent = res.summary.activeToday || 0;
+
+        document.getElementById('anaUserStatsBody').innerHTML = (res.userStats || []).map(u => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3">
+              <div class="font-bold text-slate-900">${esc(u.name)}</div>
+              <div class="text-[10px] text-slate-500">${esc(u.school || u.email)}</div>
+            </td>
+            <td class="py-2.5 px-2 text-center font-bold text-blue-800">${esc(u.loginCount)}</td>
+            <td class="py-2.5 px-2 text-center font-bold text-emerald-700">${esc(u.fileOpenCount)}</td>
+            <td class="py-2.5 px-3 text-right text-[10px] text-slate-500 whitespace-nowrap">${u.lastActive ? esc(new Date(u.lastActive).toLocaleString([], { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })) : '-'}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="4" class="py-6 text-center text-slate-400">No activity recorded yet.</td></tr>';
+
+        renderAnalyticsLogs();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function renderAnalyticsLogs() {
+      const q = (document.getElementById('anaSearchInput').value || '').toLowerCase();
+      const act = document.getElementById('anaActionFilter').value;
+      const logs = (state.analytics.recentLogs || []).filter(l => {
+        const matchQ = (l.UserName + ' ' + l.UserEmail + ' ' + l.School + ' ' + l.ItemTitle).toLowerCase().includes(q);
+        const matchA = !act || l.ActionType === act;
+        return matchQ && matchA;
+      });
+      const badgeMap = {
+        LOGIN: 'bg-blue-100 text-blue-800',
+        OPEN_FILE: 'bg-emerald-100 text-emerald-800',
+        VIEW_TAB: 'bg-slate-100 text-slate-700',
+        UPLOAD: 'bg-purple-100 text-purple-800'
+      };
+      document.getElementById('anaLogsBody').innerHTML = logs.map(l => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 text-[10px] text-slate-500 whitespace-nowrap">${l.Timestamp ? esc(new Date(l.Timestamp).toLocaleString([], { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })) : '-'}</td>
+          <td class="py-2 px-3">
+            <div class="font-semibold text-slate-900">${esc(l.UserName)}</div>
+            <div class="text-[10px] text-slate-400">${esc(l.School)}</div>
+          </td>
+          <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeMap[l.ActionType] || 'bg-slate-100 text-slate-700'}">${esc(l.ActionType)}</span></td>
+          <td class="py-2 px-3 text-slate-700">${esc(l.ItemTitle || '-')}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" class="py-6 text-center text-slate-400">No matching activity logs.</td></tr>';
     }
 
     function renderChat() {
@@ -2184,6 +2504,18 @@
         showToast('Logged in as Demo Teacher!', 'success');
       });
 
+      // Enter key quick submit for Login inputs on desktop
+      ['loginEmail', 'loginPassword'].forEach(id => {
+        document.getElementById(id).addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const form = document.getElementById('loginForm');
+            if (typeof form.requestSubmit === 'function') form.requestSubmit();
+            else document.getElementById('loginSubmitBtn').click();
+          }
+        });
+      });
+
       // Login submit
       document.getElementById('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -2296,7 +2628,8 @@
         });
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById('tab-' + state.activeTab).classList.remove('hidden');
-        if (state.activeTab === 'admin') loadAdminUsers();
+        if (state.activeTab === 'admin') { loadAdminUsers(); loadSuperAdminAnalytics(); }
+        else { trackActivity('VIEW_TAB', 'Opened ' + state.activeTab + ' tab'); }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
@@ -2337,6 +2670,69 @@
       document.getElementById('testClassFilter').addEventListener('change', renderClassTests);
       document.getElementById('syllabusSearch').addEventListener('input', renderSyllabus);
       document.getElementById('syllabusClassFilter').addEventListener('change', renderSyllabus);
+      document.getElementById('photoSearch').addEventListener('input', renderPhotos);
+      document.getElementById('anaSearchInput').addEventListener('input', renderAnalyticsLogs);
+      document.getElementById('anaActionFilter').addEventListener('change', renderAnalyticsLogs);
+      document.getElementById('refreshActivityBtn').addEventListener('click', loadSuperAdminAnalytics);
+
+      document.getElementById('openPhotoModalBtn').addEventListener('click', () => {
+        document.getElementById('photoForm').reset();
+        document.getElementById('photoEditId').value = '';
+        document.getElementById('photoModalTitle').textContent = 'Upload Seminar Photo';
+        document.getElementById('savePhotoBtn').textContent = 'Upload Photo';
+        document.getElementById('photoDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('photoUploadWrap').classList.remove('hidden');
+        document.getElementById('photoFileBox').classList.remove('hidden');
+        document.getElementById('photoLinkBox').classList.add('hidden');
+        openModal('photoModal');
+      });
+
+      document.querySelectorAll('input[name="photoUploadMode"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          const isFile = radio.value === 'file';
+          document.getElementById('photoFileBox').classList.toggle('hidden', !isFile);
+          document.getElementById('photoLinkBox').classList.toggle('hidden', isFile);
+        });
+      });
+
+      document.getElementById('photoForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('savePhotoBtn');
+        const editId = document.getElementById('photoEditId').value;
+        btn.disabled = true;
+        btn.textContent = editId ? 'Saving...' : 'Uploading...';
+        try {
+          const mode = document.querySelector('input[name="photoUploadMode"]:checked').value;
+          const payload = {
+            sessionYear: state.activeSession,
+            seminarId: document.getElementById('photoSeminarSelect').value,
+            caption: document.getElementById('photoCaption').value.trim(),
+            eventDate: document.getElementById('photoDate').value
+          };
+          if (!editId) {
+            if (mode === 'file') {
+              const file = document.getElementById('photoFileInput').files[0];
+              if (!file) { showToast('Please choose a photo to upload.', 'error'); return; }
+              if (file.size > 15 * 1024 * 1024) { showToast('Photo exceeds 15 MB. Please use an image link.', 'error'); return; }
+              payload.fileBase64 = await readFileAsBase64(file);
+              payload.fileName = file.name;
+              payload.mimeType = file.type;
+            } else {
+              payload.imageUrl = document.getElementById('photoLinkInput').value.trim();
+              if (!payload.imageUrl) { showToast('Please paste an image URL.', 'error'); return; }
+            }
+          }
+          const res = editId
+            ? await apiCall('editItem', { itemType: 'photo', itemId: editId, ...payload })
+            : await apiCall('addPhoto', payload);
+          if (!res.ok) { showToast(res.error, 'error'); return; }
+          showToast(res.message, 'success');
+          e.target.reset();
+          closeModal('photoModal');
+          await loadSessionData(state.activeSession, false);
+        } catch (err) { showToast(err.message, 'error'); }
+        finally { btn.disabled = false; btn.textContent = editId ? 'Save Changes' : 'Upload Photo'; }
+      });
 
       document.querySelectorAll('input[name="testUploadMode"]').forEach(radio => {
         radio.addEventListener('change', () => {
@@ -2487,9 +2883,23 @@
 
       // Open / Close modals
       document.getElementById('openSeminarModalBtn').addEventListener('click', () => {
+        document.getElementById('seminarForm').reset();
+        document.getElementById('semEditId').value = '';
+        document.getElementById('seminarModalTitle').textContent = 'Log Seminar & Minutes of Meeting';
+        document.getElementById('saveSeminarBtn').textContent = 'Save Record';
+        document.getElementById('semFileBox').classList.remove('hidden');
+        document.getElementById('semLinkBox').classList.add('hidden');
         document.getElementById('semHost').value = state.user.school || '';
         document.getElementById('semDate').value = new Date().toISOString().slice(0, 10);
         openModal('seminarModal');
+      });
+
+      document.querySelectorAll('input[name="semUploadMode"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          const isFile = radio.value === 'file';
+          document.getElementById('semFileBox').classList.toggle('hidden', !isFile);
+          document.getElementById('semLinkBox').classList.toggle('hidden', isFile);
+        });
       });
       document.getElementById('openPresModalBtn').addEventListener('click', () => {
         document.getElementById('presForm').reset();
@@ -2608,21 +3018,40 @@
 
 
 
-      // Save Seminar
+      // Save / Edit Seminar (with optional PDF upload or Drive link)
       document.getElementById('seminarForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('saveSeminarBtn');
+        const editId = document.getElementById('semEditId').value;
         btn.disabled = true;
+        btn.textContent = 'Saving...';
         try {
-          const res = await apiCall('addSeminar', {
+          const mode = document.querySelector('input[name="semUploadMode"]:checked').value;
+          const payload = {
             sessionYear: state.activeSession,
-            title: document.getElementById('semTitle').value,
+            title: document.getElementById('semTitle').value.trim(),
             date: document.getElementById('semDate').value,
-            hostSchool: document.getElementById('semHost').value,
+            hostSchool: document.getElementById('semHost').value.trim(),
             attendanceCount: document.getElementById('semAttendance').value,
-            agenda: document.getElementById('semAgenda').value,
-            minutes: document.getElementById('semMinutes').value
-          });
+            agenda: document.getElementById('semAgenda').value.trim(),
+            minutes: document.getElementById('semMinutes').value.trim()
+          };
+          if (mode === 'file') {
+            const file = document.getElementById('semFileInput').files[0];
+            if (file) {
+              if (file.size > 15 * 1024 * 1024) { showToast('File exceeds 15 MB. Please use the Drive Link option.', 'error'); return; }
+              payload.fileBase64 = await readFileAsBase64(file);
+              payload.fileName = file.name;
+              payload.mimeType = file.type;
+            }
+          } else {
+            const url = document.getElementById('semLinkInput').value.trim();
+            if (url) payload.fileUrl = url;
+          }
+
+          const res = editId
+            ? await apiCall('editItem', { itemType: 'seminar', itemId: editId, ...payload })
+            : await apiCall('addSeminar', payload);
           if (!res.ok) { showToast(res.error, 'error'); return; }
           showToast(res.message, 'success');
           e.target.reset();
@@ -2632,6 +3061,7 @@
           showToast(err.message, 'error');
         } finally {
           btn.disabled = false;
+          btn.textContent = editId ? 'Save Changes' : 'Save Record';
         }
       });
 
@@ -2819,6 +3249,25 @@
           return;
         }
 
+        const trackedLink = e.target.closest('[data-track-open]');
+        if (trackedLink) {
+          trackActivity('OPEN_FILE', trackedLink.dataset.trackOpen);
+        }
+
+        const lbBtn = e.target.closest('[data-open-lightbox]');
+        if (lbBtn) {
+          const ph = (state.photos || []).find(x => x.PhotoID === lbBtn.dataset.openLightbox);
+          if (ph) {
+            document.getElementById('lightboxImg').src = ph.ImageURL;
+            document.getElementById('lightboxCaption').textContent = ph.Caption || 'Seminar Photo';
+            document.getElementById('lightboxMeta').textContent = `${ph.UploadedBy || ''} · ${ph.School || ''} · ${ph.EventDate || ''}`;
+            document.getElementById('lightboxFullLink').href = ph.ImageURL;
+            trackActivity('OPEN_FILE', 'Photo: ' + (ph.Caption || 'Seminar Photo'));
+            openModal('lightboxModal');
+          }
+          return;
+        }
+
         const editBtn = e.target.closest('[data-edit-id]');
         if (editBtn) {
           openEditModal(editBtn.dataset.editType, editBtn.dataset.editId);
@@ -2856,7 +3305,22 @@
     }
 
     function openEditModal(itemType, itemId) {
-      if (itemType === 'presentation') {
+      if (itemType === 'seminar') {
+        const item = state.seminars.find(x => x.SeminarID === itemId);
+        if (!item) return;
+        document.getElementById('seminarForm').reset();
+        document.getElementById('semEditId').value = item.SeminarID;
+        document.getElementById('seminarModalTitle').textContent = 'Edit Seminar Record';
+        document.getElementById('saveSeminarBtn').textContent = 'Save Changes';
+        document.getElementById('semTitle').value = item.Title || '';
+        document.getElementById('semDate').value = item.Date || '';
+        document.getElementById('semHost').value = item.HostSchool || '';
+        document.getElementById('semAttendance').value = item.AttendanceCount || 0;
+        document.getElementById('semAgenda').value = item.Agenda || '';
+        document.getElementById('semMinutes').value = item.Minutes || '';
+        document.getElementById('semLinkInput').value = item.FileURL || '';
+        openModal('seminarModal');
+      } else if (itemType === 'presentation') {
         const item = state.presentations.find(x => x.PresID === itemId);
         if (!item) return;
         document.getElementById('presForm').reset();
@@ -2904,6 +3368,18 @@
         document.getElementById('testNotes').value = item.Notes || '';
         document.getElementById('testLinkInput').value = item.FileURL || '';
         openModal('testModal');
+      } else if (itemType === 'photo') {
+        const item = (state.photos || []).find(x => x.PhotoID === itemId);
+        if (!item) return;
+        document.getElementById('photoForm').reset();
+        document.getElementById('photoEditId').value = item.PhotoID;
+        document.getElementById('photoModalTitle').textContent = 'Edit Photo Details';
+        document.getElementById('savePhotoBtn').textContent = 'Save Changes';
+        document.getElementById('photoCaption').value = item.Caption || '';
+        document.getElementById('photoDate').value = item.EventDate || '';
+        document.getElementById('photoSeminarSelect').value = item.SeminarID || 'GENERAL';
+        document.getElementById('photoUploadWrap').classList.add('hidden');
+        openModal('photoModal');
       } else if (itemType === 'syllabus') {
         const item = state.syllabus.find(x => x.SyllabusID === itemId);
         if (!item) return;
