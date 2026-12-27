@@ -254,6 +254,12 @@
             </select>
           </div>
 
+          <button type="button" id="notifBellBtn" title="Notifications & Updates"
+            class="relative p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center shadow-sm">0</span>
+          </button>
+
           <button type="button" id="refreshBtn" title="Refresh Session Data"
             class="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 transition">
             <i data-lucide="refresh-cw" class="w-4 h-4"></i>
@@ -328,9 +334,10 @@
             <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
             <span>Plans</span>
           </button>
-          <button type="button" data-tab="messages" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
+          <button type="button" data-tab="messages" class="nav-tab-btn relative px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
             <i data-lucide="send" class="w-3.5 h-3.5"></i>
             <span>Messages</span>
+            <span id="desktopMsgBadge" class="hidden ml-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold inline-flex items-center justify-center">0</span>
           </button>
           <button type="button" data-tab="discussions" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
             <i data-lucide="messages-square" class="w-3.5 h-3.5"></i>
@@ -797,9 +804,10 @@
           <i data-lucide="book-marked" class="w-5 h-5"></i>
           <span>Syllabus</span>
         </button>
-        <button type="button" data-mobile-tab="messages" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium text-slate-500">
+        <button type="button" data-mobile-tab="messages" class="mobile-nav-btn relative flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium text-slate-500">
           <i data-lucide="send" class="w-5 h-5"></i>
           <span>Chat</span>
+          <span id="mobileMsgBadge" class="hidden absolute top-0.5 right-3 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
         </button>
       </div>
     </nav>
@@ -1109,6 +1117,30 @@
           <button type="submit" id="savePhotoBtn" class="px-5 py-2 rounded-xl bg-pink-700 hover:bg-pink-800 text-white text-sm font-semibold">Upload Photo</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal: Notifications & Live Updates -->
+  <div id="notifModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full shadow-2xl overflow-hidden max-h-[85dvh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="bell-ring" class="w-4 h-4 text-blue-900"></i>
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base">Notifications &amp; Recent Updates</h3>
+        </div>
+        <button type="button" data-close-modal="notifModal" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2 text-xs">
+        <button type="button" id="toggleSoundBtn" class="inline-flex items-center gap-1.5 font-semibold text-slate-700 hover:text-blue-800">
+          <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+          <span id="soundToggleLabel">Alert Sound: On</span>
+        </button>
+        <div class="flex items-center gap-3">
+          <button type="button" id="enableBrowserNotifBtn" class="font-semibold text-blue-700 hover:underline hidden">Enable Desktop Alerts</button>
+          <button type="button" id="markAllReadBtn" class="font-semibold text-emerald-700 hover:underline">Mark All Read</button>
+        </div>
+      </div>
+      <div id="notifList" class="p-3 space-y-2 overflow-y-auto custom-scroll flex-1"></div>
     </div>
   </div>
 
@@ -1541,6 +1573,11 @@
       messages: [],
       directory: [],
       activeChatTarget: { email: 'ALL', name: 'All Teachers (Common Group)', subtitle: 'Shared channel for all approved Science teachers' },
+      notifications: [],
+      unreadMsgCount: 0,
+      soundEnabled: SafeStore.get('dav_notif_sound') !== 'off',
+      pollTimer: null,
+      initializedSnapshot: false,
       plans: [],
       questionPapers: [
         {
@@ -1828,6 +1865,9 @@
     }
 
     function performLogout() {
+      if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+      state.initializedSnapshot = false;
+      state.notifications = [];
       state.token = '';
       state.user = null;
       SafeStore.remove('dav_auth_token');
@@ -1854,6 +1894,7 @@
 
       updateModeBadges();
       await loadSessionData(state.activeSession, true);
+      startLiveUpdatePoller();
       if (state.user.role === 'Admin') {
         loadAdminUsers();
       }
@@ -1932,6 +1973,7 @@
       renderPhotos();
       renderChat();
       renderPlans();
+      detectUpdatesAndNotify(data);
       renderDiscussions();
       lucide.createIcons();
     }
@@ -2213,6 +2255,187 @@
         </article>
       `).join('');
       lucide.createIcons();
+    }
+
+    function playNotifChime() {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.28);
+      } catch (e) {}
+    }
+
+    function sendBrowserNotif(title, body) {
+      try {
+        if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+          new Notification(title, { body });
+        }
+      } catch (e) {}
+    }
+
+    function getSeenKey(suffix) {
+      const email = state.user ? String(state.user.email || '').toLowerCase() : 'guest';
+      return `dav_seen_${suffix}_${email}_${state.activeSession}`;
+    }
+
+    function markMessagesAsSeen() {
+      const latestMsg = (state.messages || []).reduce((max, m) => (m.CreatedAt && m.CreatedAt > max ? m.CreatedAt : max), '');
+      SafeStore.set(getSeenKey('msg'), latestMsg || new Date().toISOString());
+      state.unreadMsgCount = 0;
+      state.notifications.forEach(n => { if (n.tab === 'messages') n.read = true; });
+      updateNotificationBadges();
+    }
+
+    function markAllNotificationsRead() {
+      const nowIso = new Date().toISOString();
+      SafeStore.set(getSeenKey('msg'), nowIso);
+      SafeStore.set(getSeenKey('feed'), nowIso);
+      state.unreadMsgCount = 0;
+      state.notifications.forEach(n => { n.read = true; });
+      updateNotificationBadges();
+      renderNotificationsModal();
+    }
+
+    function updateNotificationBadges() {
+      const unreadTotal = state.notifications.filter(n => !n.read).length;
+      const bellBadge = document.getElementById('notifBadge');
+      if (bellBadge) {
+        bellBadge.textContent = unreadTotal > 99 ? '99+' : String(unreadTotal);
+        bellBadge.classList.toggle('hidden', unreadTotal === 0);
+      }
+      ['desktopMsgBadge', 'mobileMsgBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = state.unreadMsgCount > 99 ? '99+' : String(state.unreadMsgCount);
+        el.classList.toggle('hidden', state.unreadMsgCount === 0);
+      });
+    }
+
+    function detectUpdatesAndNotify(data) {
+      if (!state.user) return;
+      const myEmail = String(state.user.email || '').toLowerCase();
+      const myName = String(state.user.name || '').trim().toLowerCase();
+      const lastSeenMsg = SafeStore.get(getSeenKey('msg')) || '';
+      const lastSeenFeed = SafeStore.get(getSeenKey('feed')) || '';
+
+      const feedItems = [];
+      (data.messages || []).forEach(m => {
+        if (String(m.SenderEmail || '').toLowerCase() === myEmail) return;
+        const isDirect = String(m.RecipientEmail || 'ALL').toLowerCase() === myEmail;
+        feedItems.push({
+          id: 'msg_' + (m.MsgID || m.CreatedAt),
+          tab: 'messages',
+          kind: isDirect ? 'Direct Message' : 'Group Message',
+          title: `${m.SenderName || 'Teacher'}: ${String(m.Message || '').slice(0, 75)}`,
+          time: m.CreatedAt || '',
+          isMessage: true
+        });
+      });
+
+      const addFeed = (arr, idKey, tab, kind, titleFn, authorFn) => {
+        (arr || []).slice(0, 15).forEach(x => {
+          const author = String(authorFn(x) || '').trim().toLowerCase();
+          if (author && (author === myEmail || author === myName)) return;
+          feedItems.push({
+            id: tab + '_' + (x[idKey] || x.CreatedAt),
+            tab,
+            kind,
+            title: titleFn(x),
+            time: x.CreatedAt || '',
+            isMessage: false
+          });
+        });
+      };
+
+      addFeed(data.seminars, 'SeminarID', 'seminars', 'New Seminar', x => x.Title, x => x.CreatedByEmail || x.CreatedBy);
+      addFeed(data.presentations, 'PresID', 'presentations', 'New Presentation', x => `${x.Topic} (${x.Subject})`, x => x.UploadedBy);
+      addFeed(data.photos, 'PhotoID', 'photos', 'New Seminar Photo', x => x.Caption, x => x.UploadedByEmail || x.UploadedBy);
+      addFeed(data.questionPapers, 'PaperID', 'papers', 'New Question Paper', x => `Class ${x.ClassName}: ${x.Title}`, x => x.UploadedByEmail || x.UploadedBy);
+      addFeed(data.classTests, 'TestID', 'tests', 'New Class Test', x => `Class ${x.ClassName}: ${x.Title}`, x => x.UploadedByEmail || x.UploadedBy);
+      addFeed(data.syllabus, 'SyllabusID', 'syllabus', 'Syllabus Updated', x => `Class ${x.ClassName}: ${x.Title}`, x => x.UploadedByEmail || x.UploadedBy);
+      addFeed(data.plans, 'PlanID', 'plans', 'Improvement Plan', x => x.Area, x => x.UpdatedBy);
+      addFeed(data.discussions, 'PostID', 'discussions', 'New Q&A / Query', x => x.Title, x => x.AuthorEmail || x.Author);
+
+      feedItems.sort((a, b) => String(b.time).localeCompare(String(a.time)));
+
+      const prevIds = new Set(state.notifications.map(n => n.id));
+      let newlyArrived = [];
+
+      const built = feedItems.slice(0, 40).map(item => {
+        const seenCutoff = item.isMessage ? lastSeenMsg : lastSeenFeed;
+        const isUnread = Boolean(item.time && (!seenCutoff || item.time > seenCutoff));
+        const read = !isUnread || (item.isMessage && state.activeTab === 'messages');
+        if (state.initializedSnapshot && !prevIds.has(item.id) && !read) {
+          newlyArrived.push(item);
+        }
+        return { ...item, read };
+      });
+
+      state.notifications = built;
+      state.unreadMsgCount = built.filter(n => n.isMessage && !n.read).length;
+      state.initializedSnapshot = true;
+
+      if (newlyArrived.length > 0) {
+        playNotifChime();
+        const top = newlyArrived[0];
+        showToast(`${top.kind}: ${top.title}`, 'info');
+        sendBrowserNotif(top.kind, top.title);
+      }
+
+      updateNotificationBadges();
+    }
+
+    function renderNotificationsModal() {
+      const listEl = document.getElementById('notifList');
+      if (!listEl) return;
+      document.getElementById('soundToggleLabel').textContent = 'Alert Sound: ' + (state.soundEnabled ? 'On' : 'Off');
+      const browserBtn = document.getElementById('enableBrowserNotifBtn');
+      if (browserBtn && 'Notification' in window && Notification.permission === 'default') {
+        browserBtn.classList.remove('hidden');
+      } else if (browserBtn) {
+        browserBtn.classList.add('hidden');
+      }
+
+      if (!state.notifications.length) {
+        listEl.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">No recent updates yet. New messages, uploads, and seminar records will appear here automatically.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.notifications.map(n => `
+        <button type="button" data-notif-tab="${esc(n.tab)}" data-notif-id="${esc(n.id)}"
+          class="w-full text-left p-3 rounded-xl border transition flex items-start justify-between gap-2.5 ${n.read ? 'bg-white border-slate-100 hover:bg-slate-50' : 'bg-blue-50/70 border-blue-200 hover:bg-blue-50'}">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wide ${n.isMessage ? 'text-rose-700' : 'text-blue-800'}">${esc(n.kind)}</span>
+              ${!n.read ? '<span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>' : ''}
+            </div>
+            <p class="text-xs font-semibold text-slate-800 mt-0.5 leading-snug">${esc(n.title)}</p>
+            <p class="text-[10px] text-slate-400 mt-1">${n.time ? esc(new Date(n.time).toLocaleString([], { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })) : ''}</p>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0 mt-1"></i>
+        </button>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function startLiveUpdatePoller() {
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      state.pollTimer = setInterval(() => {
+        if (!state.user || !state.token || document.hidden) return;
+        loadSessionData(state.activeSession, false);
+      }, 35000);
     }
 
     function isMainAdmin() {
@@ -2660,6 +2883,7 @@
         });
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById('tab-' + state.activeTab).classList.remove('hidden');
+        if (state.activeTab === 'messages') { markMessagesAsSeen(); }
         if (state.activeTab === 'admin') { loadAdminUsers(); loadSuperAdminAnalytics(); }
         else { trackActivity('VIEW_TAB', 'Opened ' + state.activeTab + ' tab'); }
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2706,6 +2930,25 @@
       document.getElementById('anaSearchInput').addEventListener('input', renderAnalyticsLogs);
       document.getElementById('anaActionFilter').addEventListener('change', renderAnalyticsLogs);
       document.getElementById('refreshActivityBtn').addEventListener('click', loadSuperAdminAnalytics);
+
+      document.getElementById('notifBellBtn').addEventListener('click', () => {
+        renderNotificationsModal();
+        openModal('notifModal');
+      });
+      document.getElementById('markAllReadBtn').addEventListener('click', markAllNotificationsRead);
+      document.getElementById('toggleSoundBtn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        SafeStore.set('dav_notif_sound', state.soundEnabled ? 'on' : 'off');
+        renderNotificationsModal();
+        if (state.soundEnabled) playNotifChime();
+      });
+      document.getElementById('enableBrowserNotifBtn').addEventListener('click', async () => {
+        if ('Notification' in window) {
+          const perm = await Notification.requestPermission();
+          if (perm === 'granted') showToast('Desktop notifications enabled!', 'success');
+          renderNotificationsModal();
+        }
+      });
 
       document.getElementById('openPhotoModalBtn').addEventListener('click', () => {
         document.getElementById('photoForm').reset();
@@ -3286,6 +3529,17 @@
             subtitle: chatContactBtn.dataset.chatSub
           };
           renderChat();
+          return;
+        }
+
+        const notifBtn = e.target.closest('[data-notif-tab]');
+        if (notifBtn) {
+          const nid = notifBtn.dataset.notifId;
+          const item = state.notifications.find(x => x.id === nid);
+          if (item) item.read = true;
+          updateNotificationBadges();
+          closeModal('notifModal');
+          switchPortalTab(notifBtn.dataset.notifTab);
           return;
         }
 
