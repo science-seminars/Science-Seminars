@@ -1833,7 +1833,10 @@
     }
 
     function esc(str) {
-      return String(str === undefined || str === null ? '' : str)
+      const cleaned = String(str === undefined || str === null ? '' : str)
+        .replace(/\s*\(DAV Cluster HQ\)/gi, '')
+        .replace(/^DAV Cluster HQ$/gi, '');
+      return cleaned
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
@@ -1934,7 +1937,8 @@
       document.getElementById('portalView').classList.remove('hidden');
 
       document.getElementById('userNameDisplay').textContent = state.user.name;
-      document.getElementById('userMetaDisplay').textContent = state.user.school;
+      const cleanSchool = (s) => (String(s || '').trim().toLowerCase() === 'dav cluster hq' ? '' : String(s || '').trim());
+      document.getElementById('userMetaDisplay').textContent = cleanSchool(state.user.school);
       document.getElementById('userRoleBadge').textContent = state.user.role;
       document.getElementById('adminNavTab').classList.toggle('hidden', state.user.role !== 'Admin');
       const mobAdminOpt = document.getElementById('mobileAdminOption');
