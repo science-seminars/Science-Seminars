@@ -2290,21 +2290,69 @@
       return `dav_seen_${suffix}_${email}_${state.activeSession}`;
     }
 
-    function markMessagesAsSeen() {
-      const latestMsg = (state.messages || []).reduce((max, m) => (m.CreatedAt && m.CreatedAt > max ? m.CreatedAt : max), '');
-      SafeStore.set(getSeenKey('msg'), latestMsg || new Date().toISOString());
-      state.unreadMsgCount = 0;
-      state.notifications.forEach(n => { if (n.tab === 'messages') n.read = true; });
+    function getChatSeenMap() {
+      try { return JSON.parse(SafeStore.get(getSeenKey('chatmap')) || '{}'); } catch (e) { return {}; }
+    }
+
+    function setChatSeen(channelKey, isoTime) {
+      const map = getChatSeenMap();
+      map[String(channelKey || 'all').toLowerCase()] = isoTime || new Date().toISOString();
+      SafeStore.set(getSeenKey('chatmap'), JSON.stringify(map));
+    }
+
+    function getUnreadByChannel() {
+      const counts = {};
+      if (!state.user) return counts;
+      const myEmail = String(state.user.email || '').toLowerCase();
+      const map = getChatSeenMap();
+      const fallbackSeen = SafeStore.get(getSeenKey('msg')) || '';
+      (state.messages || []).forEach(m => {
+        const snd = String(m.SenderEmail || '').toLowerCase();
+        if (!snd || snd === myEmail) return;
+        const rec = String(m.RecipientEmail || 'ALL').toLowerCase();
+        const chKey = rec === 'all' ? 'all' : snd;
+        const cutoff = map[chKey] || fallbackSeen;
+        if (m.CreatedAt && (!cutoff || m.CreatedAt > cutoff)) {
+          counts[chKey] = (counts[chKey] || 0) + 1;
+        }
+      });
+      return counts;
+    }
+
+    function markChannelAsSeen(channelKey) {
+      const key = String(channelKey || 'all').toLowerCase();
+      const myEmail = state.user ? String(state.user.email || '').toLowerCase() : '';
+      let latest = '';
+      (state.messages || []).forEach(m => {
+        const snd = String(m.SenderEmail || '').toLowerCase();
+        const rec = String(m.RecipientEmail || 'ALL').toLowerCase();
+        const chKey = rec === 'all' ? 'all' : snd;
+        if (chKey === key && m.CreatedAt && m.CreatedAt > latest) latest = m.CreatedAt;
+      });
+      setChatSeen(key, latest || new Date().toISOString());
+      state.notifications.forEach(n => {
+        if (n.tab === 'messages' && String(n.chatEmail || 'all').toLowerCase() === key) n.read = true;
+      });
+      const unreadMap = getUnreadByChannel();
+      state.unreadMsgCount = Object.values(unreadMap).reduce((a, b) => a + b, 0);
       updateNotificationBadges();
+      renderChat();
     }
 
     function markAllNotificationsRead() {
       const nowIso = new Date().toISOString();
       SafeStore.set(getSeenKey('msg'), nowIso);
       SafeStore.set(getSeenKey('feed'), nowIso);
+      const map = getChatSeenMap();
+      map['all'] = nowIso;
+      (state.directory || []).forEach(u => {
+        if (u.email) map[String(u.email).toLowerCase()] = nowIso;
+      });
+      SafeStore.set(getSeenKey('chatmap'), JSON.stringify(map));
       state.unreadMsgCount = 0;
       state.notifications.forEach(n => { n.read = true; });
       updateNotificationBadges();
+      renderChat();
       renderNotificationsModal();
     }
 
@@ -2332,15 +2380,19 @@
 
       const feedItems = [];
       (data.messages || []).forEach(m => {
-        if (String(m.SenderEmail || '').toLowerCase() === myEmail) return;
+        const snd = String(m.SenderEmail || '').toLowerCase();
+        if (!snd || snd === myEmail) return;
         const isDirect = String(m.RecipientEmail || 'ALL').toLowerCase() === myEmail;
         feedItems.push({
           id: 'msg_' + (m.MsgID || m.CreatedAt),
           tab: 'messages',
-          kind: isDirect ? 'Direct Message' : 'Group Message',
-          title: `${m.SenderName || 'Teacher'}: ${String(m.Message || '').slice(0, 75)}`,
+          kind: isDirect ? `Direct Message · ${m.SenderName || 'Teacher'}` : `Group Message · ${m.SenderName || 'Teacher'}`,
+          title: String(m.Message || '').slice(0, 85),
           time: m.CreatedAt || '',
-          isMessage: true
+          isMessage: true,
+          chatEmail: isDirect ? m.SenderEmail : 'ALL',
+          chatName: isDirect ? (m.SenderName || m.SenderEmail) : 'All Teachers (Common Group)',
+          chatSub: isDirect ? (m.SenderSchool || '') : 'Shared channel for all approved Science teachers'
         });
       });
 
@@ -2373,10 +2425,14 @@
       const prevIds = new Set(state.notifications.map(n => n.id));
       let newlyArrived = [];
 
+      const chatSeenMap = getChatSeenMap();
+      const activeChatKey = String(state.activeChatTarget.email || 'ALL').toLowerCase();
       const built = feedItems.slice(0, 40).map(item => {
-        const seenCutoff = item.isMessage ? lastSeenMsg : lastSeenFeed;
+        const chKey = item.isMessage ? String(item.chatEmail || 'all').toLowerCase() : '';
+        const seenCutoff = item.isMessage ? (chatSeenMap[chKey] || lastSeenMsg) : lastSeenFeed;
         const isUnread = Boolean(item.time && (!seenCutoff || item.time > seenCutoff));
-        const read = !isUnread || (item.isMessage && state.activeTab === 'messages');
+        const viewingThisChat = item.isMessage && state.activeTab === 'messages' && activeChatKey === chKey;
+        const read = !isUnread || viewingThisChat;
         if (state.initializedSnapshot && !prevIds.has(item.id) && !read) {
           newlyArrived.push(item);
         }
@@ -2549,27 +2605,45 @@
       const myEmail = String(state.user.email || '').toLowerCase();
       const targetEmail = String(state.activeChatTarget.email || 'ALL').toLowerCase();
 
-      const peers = (state.directory || []).filter(u => String(u.email || '').toLowerCase() !== myEmail);
+      const unreadMap = getUnreadByChannel();
+      const groupUnread = unreadMap['all'] || 0;
+      const peers = (state.directory || [])
+        .filter(u => String(u.email || '').toLowerCase() !== myEmail)
+        .sort((a, b) => {
+          const ua = unreadMap[String(a.email || '').toLowerCase()] || 0;
+          const ub = unreadMap[String(b.email || '').toLowerCase()] || 0;
+          if (ub !== ua) return ub - ua;
+          return String(a.name || '').localeCompare(String(b.name || ''));
+        });
+
       const groupActive = targetEmail === 'all';
       contactsEl.innerHTML = `
         <button type="button" data-chat-email="ALL" data-chat-name="All Teachers (Common Group)" data-chat-sub="Shared channel for all approved Science teachers"
-          class="w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-2.5 transition ${groupActive ? 'bg-blue-900 text-white' : 'hover:bg-slate-100 text-slate-800'}">
-          <span class="w-8 h-8 rounded-full ${groupActive ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-800'} flex items-center justify-center shrink-0"><i data-lucide="users" class="w-4 h-4"></i></span>
-          <div class="min-w-0">
-            <div class="text-xs font-bold truncate">All Teachers (Group)</div>
-            <div class="text-[10px] ${groupActive ? 'text-blue-200' : 'text-slate-500'} truncate">Common discussion lounge</div>
+          class="w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 transition ${groupActive ? 'bg-blue-900 text-white' : (groupUnread > 0 ? 'bg-rose-50 border border-rose-200 text-slate-900 hover:bg-rose-100/70' : 'hover:bg-slate-100 text-slate-800')}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-full ${groupActive ? 'bg-white/20 text-white' : (groupUnread > 0 ? 'bg-rose-600 text-white' : 'bg-blue-100 text-blue-800')} flex items-center justify-center shrink-0"><i data-lucide="users" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate">All Teachers (Group)</div>
+              <div class="text-[10px] ${groupActive ? 'text-blue-200' : (groupUnread > 0 ? 'text-rose-700 font-semibold' : 'text-slate-500')} truncate">${groupUnread > 0 ? groupUnread + ' new message' + (groupUnread > 1 ? 's' : '') : 'Common discussion lounge'}</div>
+            </div>
           </div>
+          ${groupUnread > 0 && !groupActive ? `<span class="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold inline-flex items-center justify-center">${groupUnread}</span>` : ''}
         </button>
         ${peers.map(u => {
-          const isAct = targetEmail === String(u.email || '').toLowerCase();
+          const uEmail = String(u.email || '').toLowerCase();
+          const isAct = targetEmail === uEmail;
+          const uUnread = unreadMap[uEmail] || 0;
           return `
             <button type="button" data-chat-email="${esc(u.email)}" data-chat-name="${esc(u.name)}" data-chat-sub="${esc(u.school)} · ${esc(u.subject || 'Science')}"
-              class="w-full text-left px-3 py-2 rounded-xl flex items-center gap-2.5 transition ${isAct ? 'bg-blue-900 text-white' : 'hover:bg-slate-100 text-slate-800'}">
-              <span class="w-8 h-8 rounded-full ${isAct ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'} text-xs font-bold flex items-center justify-center shrink-0">${esc((u.name || 'T').charAt(0).toUpperCase())}</span>
-              <div class="min-w-0">
-                <div class="text-xs font-bold truncate">${esc(u.name)}</div>
-                <div class="text-[10px] ${isAct ? 'text-blue-200' : 'text-slate-500'} truncate">${esc(u.school)}</div>
+              class="w-full text-left px-3 py-2 rounded-xl flex items-center justify-between gap-2 transition ${isAct ? 'bg-blue-900 text-white' : (uUnread > 0 ? 'bg-rose-50 border border-rose-200 text-slate-900 hover:bg-rose-100/70' : 'hover:bg-slate-100 text-slate-800')}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-full ${isAct ? 'bg-white/20 text-white' : (uUnread > 0 ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-700')} text-xs font-bold flex items-center justify-center shrink-0">${esc((u.name || 'T').charAt(0).toUpperCase())}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold truncate">${esc(u.name)}</div>
+                  <div class="text-[10px] ${isAct ? 'text-blue-200' : (uUnread > 0 ? 'text-rose-700 font-semibold' : 'text-slate-500')} truncate">${uUnread > 0 ? uUnread + ' new message' + (uUnread > 1 ? 's' : '') : esc(u.school)}</div>
+                </div>
               </div>
+              ${uUnread > 0 && !isAct ? `<span class="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold inline-flex items-center justify-center">${uUnread}</span>` : ''}
             </button>
           `;
         }).join('')}
@@ -2883,7 +2957,7 @@
         });
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById('tab-' + state.activeTab).classList.remove('hidden');
-        if (state.activeTab === 'messages') { markMessagesAsSeen(); }
+        if (state.activeTab === 'messages') { markChannelAsSeen(state.activeChatTarget.email); }
         if (state.activeTab === 'admin') { loadAdminUsers(); loadSuperAdminAnalytics(); }
         else { trackActivity('VIEW_TAB', 'Opened ' + state.activeTab + ' tab'); }
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3528,7 +3602,7 @@
             name: chatContactBtn.dataset.chatName,
             subtitle: chatContactBtn.dataset.chatSub
           };
-          renderChat();
+          markChannelAsSeen(state.activeChatTarget.email);
           return;
         }
 
@@ -3536,7 +3610,16 @@
         if (notifBtn) {
           const nid = notifBtn.dataset.notifId;
           const item = state.notifications.find(x => x.id === nid);
-          if (item) item.read = true;
+          if (item) {
+            item.read = true;
+            if (item.tab === 'messages' && item.chatEmail) {
+              state.activeChatTarget = {
+                email: item.chatEmail,
+                name: item.chatName || item.chatEmail,
+                subtitle: item.chatSub || ''
+              };
+            }
+          }
           updateNotificationBadges();
           closeModal('notifModal');
           switchPortalTab(notifBtn.dataset.notifTab);
