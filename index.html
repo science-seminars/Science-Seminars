@@ -587,8 +587,20 @@
               <span id="activeChatBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Group</span>
             </div>
             <div id="chatMessagesBox" class="flex-1 p-4 space-y-3 overflow-y-auto custom-scroll bg-slate-50/40"></div>
+            <div id="chatAttachPreview" class="hidden px-3.5 py-2 bg-blue-50 border-t border-blue-200 flex items-center justify-between gap-2 text-xs text-blue-900">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="paperclip" class="w-3.5 h-3.5 text-blue-700 shrink-0"></i>
+                <span id="chatAttachName" class="font-semibold truncate"></span>
+              </div>
+              <button type="button" id="clearChatAttachBtn" class="text-rose-600 hover:text-rose-800 font-bold px-1.5">Remove</button>
+            </div>
             <form id="chatSendForm" class="p-3 border-t border-slate-200 bg-white flex items-center gap-2">
-              <input type="text" id="chatInput" required placeholder="Type a message to teachers..."
+              <input type="file" id="chatFileInput" accept="image/*,video/*" class="hidden" />
+              <button type="button" id="chatAttachBtn" title="Attach Image or Video (Max 15 MB)"
+                class="p-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 hover:text-blue-800 transition shrink-0">
+                <i data-lucide="image-plus" class="w-4 h-4"></i>
+              </button>
+              <input type="text" id="chatInput" placeholder="Type a message or attach photo/video..."
                 class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
               <button type="submit" id="chatSendBtn"
                 class="px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold inline-flex items-center gap-1.5 shrink-0">
@@ -2387,7 +2399,7 @@
           id: 'msg_' + (m.MsgID || m.CreatedAt),
           tab: 'messages',
           kind: isDirect ? `Direct Message · ${m.SenderName || 'Teacher'}` : `Group Message · ${m.SenderName || 'Teacher'}`,
-          title: String(m.Message || '').slice(0, 85),
+          title: m.Message ? String(m.Message).slice(0, 85) : (m.MediaType === 'video' ? 'Sent a video' : 'Sent a photo'),
           time: m.CreatedAt || '',
           isMessage: true,
           chatEmail: isDirect ? m.SenderEmail : 'ALL',
@@ -2607,14 +2619,23 @@
 
       const unreadMap = getUnreadByChannel();
       const groupUnread = unreadMap['all'] || 0;
-      const peers = (state.directory || [])
-        .filter(u => String(u.email || '').toLowerCase() !== myEmail)
-        .sort((a, b) => {
-          const ua = unreadMap[String(a.email || '').toLowerCase()] || 0;
-          const ub = unreadMap[String(b.email || '').toLowerCase()] || 0;
-          if (ub !== ua) return ub - ua;
-          return String(a.name || '').localeCompare(String(b.name || ''));
-        });
+      const peerMap = {};
+      (state.directory || []).forEach(u => {
+        const em = String(u.email || '').toLowerCase();
+        if (em && em !== myEmail) peerMap[em] = u;
+      });
+      (state.messages || []).forEach(m => {
+        const em = String(m.SenderEmail || '').toLowerCase();
+        if (em && em !== myEmail && !peerMap[em]) {
+          peerMap[em] = { email: m.SenderEmail, name: m.SenderName || m.SenderEmail, school: m.SenderSchool || '', subject: 'Science' };
+        }
+      });
+      const peers = Object.values(peerMap).sort((a, b) => {
+        const ua = unreadMap[String(a.email || '').toLowerCase()] || 0;
+        const ub = unreadMap[String(b.email || '').toLowerCase()] || 0;
+        if (ub !== ua) return ub - ua;
+        return String(a.name || '').localeCompare(String(b.name || ''));
+      });
 
       const groupActive = targetEmail === 'all';
       contactsEl.innerHTML = `
@@ -2627,7 +2648,7 @@
               <div class="text-[10px] ${groupActive ? 'text-blue-200' : (groupUnread > 0 ? 'text-rose-700 font-semibold' : 'text-slate-500')} truncate">${groupUnread > 0 ? groupUnread + ' new message' + (groupUnread > 1 ? 's' : '') : 'Common discussion lounge'}</div>
             </div>
           </div>
-          ${groupUnread > 0 && !groupActive ? `<span class="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold inline-flex items-center justify-center">${groupUnread}</span>` : ''}
+          ${groupUnread > 0 ? `<span class="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold inline-flex items-center justify-center">${groupUnread}</span>` : ''}
         </button>
         ${peers.map(u => {
           const uEmail = String(u.email || '').toLowerCase();
@@ -2643,7 +2664,7 @@
                   <div class="text-[10px] ${isAct ? 'text-blue-200' : (uUnread > 0 ? 'text-rose-700 font-semibold' : 'text-slate-500')} truncate">${uUnread > 0 ? uUnread + ' new message' + (uUnread > 1 ? 's' : '') : esc(u.school)}</div>
                 </div>
               </div>
-              ${uUnread > 0 && !isAct ? `<span class="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold inline-flex items-center justify-center">${uUnread}</span>` : ''}
+              ${uUnread > 0 ? `<span class="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold inline-flex items-center justify-center">${uUnread}</span>` : ''}
             </button>
           `;
         }).join('')}
@@ -2670,7 +2691,10 @@
             <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
               <div class="max-w-[82%] rounded-2xl px-3.5 py-2.5 shadow-sm ${isMe ? 'bg-blue-900 text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'}">
                 ${!isMe ? `<div class="text-[10px] font-bold text-blue-700 mb-0.5">${esc(m.SenderName)} <span class="font-normal text-slate-400">· ${esc(m.SenderSchool || '')}</span></div>` : ''}
-                <p class="text-xs sm:text-sm leading-relaxed whitespace-pre-line">${esc(m.Message)}</p>
+                ${m.MediaURL && m.MediaType === 'image' ? `<button type="button" data-chat-img="${esc(m.MediaURL)}" data-chat-img-cap="${esc(m.SenderName || 'Photo')}: ${esc(m.Message || 'Shared image')}" class="block mb-1.5 rounded-xl overflow-hidden border ${isMe ? 'border-white/20' : 'border-slate-200'}"><img src="${esc(m.MediaURL)}" alt="Shared photo" loading="lazy" class="max-h-56 max-w-full object-cover" /></button>` : ''}
+                ${m.MediaURL && m.MediaType === 'video' ? `<div class="mb-1.5 rounded-xl overflow-hidden border ${isMe ? 'border-white/20 bg-black/40' : 'border-slate-200 bg-slate-900'}"><iframe src="${esc(m.MediaURL)}" class="w-full h-44 border-0" allow="autoplay; fullscreen" allowfullscreen></iframe><a href="${esc(m.MediaURL)}" target="_blank" rel="noopener noreferrer" class="block text-center py-1 text-[11px] font-bold ${isMe ? 'text-blue-100 hover:text-white' : 'text-white hover:underline'}">Open Video Full Screen</a></div>` : ''}
+                ${m.MediaURL && m.MediaType !== 'image' && m.MediaType !== 'video' ? `<a href="${esc(m.MediaURL)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mb-1 text-xs underline font-semibold">Open Attachment</a>` : ''}
+                ${m.Message ? `<p class="text-xs sm:text-sm leading-relaxed whitespace-pre-line">${esc(m.Message)}</p>` : ''}
                 <div class="text-[10px] mt-1 text-right ${isMe ? 'text-blue-200' : 'text-slate-400'}">${esc(timeStr)}</div>
               </div>
             </div>
@@ -2957,7 +2981,7 @@
         });
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById('tab-' + state.activeTab).classList.remove('hidden');
-        if (state.activeTab === 'messages') { markChannelAsSeen(state.activeChatTarget.email); }
+        if (state.activeTab === 'messages') { renderChat(); }
         if (state.activeTab === 'admin') { loadAdminUsers(); loadSuperAdminAnalytics(); }
         else { trackActivity('VIEW_TAB', 'Opened ' + state.activeTab + ' tab'); }
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3194,26 +3218,62 @@
         } catch (err) { showToast(err.message, 'error'); }
       });
 
+      const chatFileInput = document.getElementById('chatFileInput');
+      const chatAttachPreview = document.getElementById('chatAttachPreview');
+      const chatAttachName = document.getElementById('chatAttachName');
+
+      document.getElementById('chatAttachBtn').addEventListener('click', () => chatFileInput.click());
+      chatFileInput.addEventListener('change', () => {
+        const file = chatFileInput.files[0];
+        if (!file) { chatAttachPreview.classList.add('hidden'); return; }
+        if (file.size > 15 * 1024 * 1024) {
+          showToast('Image/Video exceeds 15 MB limit. For longer videos, paste a Google Drive link in chat.', 'error');
+          chatFileInput.value = '';
+          chatAttachPreview.classList.add('hidden');
+          return;
+        }
+        chatAttachName.textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)`;
+        chatAttachPreview.classList.remove('hidden');
+      });
+      document.getElementById('clearChatAttachBtn').addEventListener('click', () => {
+        chatFileInput.value = '';
+        chatAttachPreview.classList.add('hidden');
+      });
+
       document.getElementById('chatSendForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const input = document.getElementById('chatInput');
         const text = input.value.trim();
-        if (!text) return;
+        const file = chatFileInput.files[0];
+        if (!text && !file) return;
         const btn = document.getElementById('chatSendBtn');
         btn.disabled = true;
+        btn.innerHTML = '<span>Sending...</span>';
         try {
-          const res = await apiCall('sendMessage', {
+          const payload = {
             sessionYear: state.activeSession,
             recipientEmail: state.activeChatTarget.email,
             recipientName: state.activeChatTarget.name,
             message: text
-          });
+          };
+          if (file) {
+            payload.fileBase64 = await readFileAsBase64(file);
+            payload.fileName = file.name;
+            payload.mimeType = file.type;
+          }
+          const res = await apiCall('sendMessage', payload);
           if (!res.ok) { showToast(res.error, 'error'); return; }
           input.value = '';
+          chatFileInput.value = '';
+          chatAttachPreview.classList.add('hidden');
           if (res.messages) state.messages = res.messages;
-          renderChat();
+          markChannelAsSeen(state.activeChatTarget.email);
         } catch (err) { showToast(err.message, 'error'); }
-        finally { btn.disabled = false; }
+        finally {
+          btn.disabled = false;
+          btn.innerHTML = '<span>Send</span><i data-lucide="send" class="w-3.5 h-3.5"></i>';
+          lucide.createIcons();
+        }
       });
 
       // Discussion category pills
@@ -3629,6 +3689,16 @@
         const trackedLink = e.target.closest('[data-track-open]');
         if (trackedLink) {
           trackActivity('OPEN_FILE', trackedLink.dataset.trackOpen);
+        }
+
+        const chatImgBtn = e.target.closest('[data-chat-img]');
+        if (chatImgBtn) {
+          document.getElementById('lightboxImg').src = chatImgBtn.dataset.chatImg;
+          document.getElementById('lightboxCaption').textContent = chatImgBtn.dataset.chatImgCap || 'Shared Image';
+          document.getElementById('lightboxMeta').textContent = 'Shared in Teachers Communication';
+          document.getElementById('lightboxFullLink').href = chatImgBtn.dataset.chatImg;
+          openModal('lightboxModal');
+          return;
         }
 
         const lbBtn = e.target.closest('[data-open-lightbox]');
