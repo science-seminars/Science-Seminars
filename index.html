@@ -294,6 +294,7 @@
             <option value="papers">Question Papers</option>
             <option value="tests">Class Tests</option>
             <option value="syllabus">Syllabus</option>
+            <option value="greyareas">Grey Areas &amp; Tasks</option>
             <option value="plans">Improvement Plans</option>
             <option value="messages">Teacher Messages (Chat)</option>
             <option value="discussions">Q&amp;A &amp; Suggestions</option>
@@ -329,6 +330,10 @@
           <button type="button" data-tab="syllabus" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
             <i data-lucide="book-marked" class="w-3.5 h-3.5"></i>
             <span>Syllabus</span>
+          </button>
+          <button type="button" data-tab="greyareas" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
+            <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+            <span>Grey Areas</span>
           </button>
           <button type="button" data-tab="plans" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition">
             <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
@@ -440,6 +445,9 @@
               <input type="text" id="presSearch" placeholder="Search topic, teacher, school..."
                 class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
             </div>
+            <select id="presSeminarFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600 max-w-xs">
+              <option value="">All Seminars</option>
+            </select>
             <select id="presSubjectFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600">
               <option value="">All Subjects</option>
             </select>
@@ -456,10 +464,15 @@
       <!-- TAB: SEMINAR PHOTOS GALLERY -->
       <section id="tab-photos" class="tab-panel hidden space-y-4 fade-in">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="relative flex-1 max-w-md">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="photoSearch" placeholder="Search photo caption, teacher, school..."
-              class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-pink-600" />
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <div class="relative flex-1 min-w-[180px] max-w-sm">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="photoSearch" placeholder="Search photo caption, teacher, school..."
+                class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-pink-600" />
+            </div>
+            <select id="photoSeminarFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-pink-600 max-w-xs">
+              <option value="">All Seminars</option>
+            </select>
           </div>
           <button type="button" id="openPhotoModalBtn"
             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-pink-700 hover:bg-pink-800 text-white text-sm font-semibold shadow-sm transition shrink-0">
@@ -628,10 +641,57 @@
         </div>
       </section>
 
+      <!-- TAB: GREY AREAS & NEXT-SEMINAR TASK DISTRIBUTION -->
+      <section id="tab-greyareas" class="tab-panel hidden space-y-4 fade-in">
+        <div class="bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-orange-950 flex items-center gap-1.5">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-orange-600"></i>
+              Seminar-wise Grey Areas &amp; Presentation Task Distribution
+            </h2>
+            <p class="text-xs text-orange-900/80 mt-0.5">Teachers log challenging topics (grey areas) seminar-wise. Coordinators &amp; Admins assign them as presentation tasks to teachers for the next seminar.</p>
+          </div>
+          <button type="button" id="openGreyModalBtn"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold shadow-sm transition shrink-0">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Add Grey Area</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="greySeminarFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-600 max-w-xs">
+            <option value="">All Seminars</option>
+          </select>
+          <select id="greyClassFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-600">
+            <option value="">All Classes</option>
+            <option value="6">Class 6</option>
+            <option value="7">Class 7</option>
+            <option value="8">Class 8</option>
+            <option value="9">Class 9</option>
+            <option value="10">Class 10</option>
+            <option value="11">Class 11</option>
+            <option value="12">Class 12</option>
+          </select>
+          <select id="greyStatusFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-600">
+            <option value="">All Tasks</option>
+            <option value="MY_TASKS">My Assigned Tasks</option>
+            <option value="Unassigned">Unassigned</option>
+            <option value="Assigned">Assigned</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Presented">Presented</option>
+          </select>
+        </div>
+
+        <div id="greyAreasList" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+      </section>
+
       <!-- TAB 3: IMPROVEMENT PLANS -->
       <section id="tab-plans" class="tab-panel hidden space-y-4 fade-in">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="planSeminarFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 max-w-xs">
+              <option value="">All Seminars</option>
+            </select>
             <select id="planStatusFilter" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600">
               <option value="">All Statuses</option>
               <option value="Pending">Pending</option>
@@ -1377,6 +1437,104 @@
     </div>
   </div>
 
+  <!-- Modal: Add / Edit Grey Area -->
+  <div id="greyModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="greyModalTitle" class="font-bold text-slate-900">Submit Grey Area (Challenging Topic)</h3>
+        <button type="button" data-close-modal="greyModal" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="greyForm" class="p-5 space-y-3.5 overflow-y-auto custom-scroll">
+        <input type="hidden" id="greyEditId" value="" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Seminar</label>
+          <select id="greySeminarSelect" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-orange-600 focus:outline-none">
+            <option value="GENERAL">General / Open</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Class</label>
+            <select id="greyClass" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-orange-600 focus:outline-none">
+              <option value="All">All Classes</option>
+              <option value="6">Class 6</option>
+              <option value="7">Class 7</option>
+              <option value="8">Class 8</option>
+              <option value="9">Class 9</option>
+              <option value="10" selected>Class 10</option>
+              <option value="11">Class 11</option>
+              <option value="12">Class 12</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
+            <input type="text" id="greySubject" required value="Science" placeholder="e.g. Physics, Chemistry, Biology"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Grey Area Topic</label>
+          <input type="text" id="greyTopic" required placeholder="e.g. Ray Optics Sign Convention & Mirror Numericals"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Difficulty / Why Students Struggle</label>
+          <textarea id="greyChallenge" rows="3" required placeholder="Explain the exact misconception, syllabus gap, or teaching challenge to address in the next seminar..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-600 focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="greyModal" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" id="saveGreyBtn" class="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold">Submit Grey Area</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Coordinator Assign Grey Area Task -->
+  <div id="assignGreyModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">Assign Presentation Task</h3>
+        <button type="button" data-close-modal="assignGreyModal" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="assignGreyForm" class="p-5 space-y-3.5">
+        <input type="hidden" id="assignGreyId" value="" />
+        <div class="p-3 rounded-xl bg-orange-50 border border-orange-200 text-xs">
+          <span class="font-bold text-orange-950 block" id="assignGreyTopicPreview"></span>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Assign To Teacher</label>
+          <select id="assignTeacherSelect" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+            <option value="">-- Select Approved Teacher --</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Target Next Seminar</label>
+          <input type="text" id="assignTargetSeminar" required placeholder="e.g. Next Science Seminar (April 2027)"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Task Status</label>
+          <select id="assignTaskStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+            <option value="Assigned">Assigned</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Presented">Presented</option>
+            <option value="Unassigned">Unassigned</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Coordinator Instructions / Notes</label>
+          <textarea id="assignNotes" rows="2" placeholder="e.g. Prepare 15-min demo lesson + worksheet for next seminar..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="assignGreyModal" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" id="saveAssignGreyBtn" class="px-5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold">Assign Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal: Add Improvement Plan -->
   <div id="planModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
@@ -1385,6 +1543,12 @@
         <button type="button" data-close-modal="planModal" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="planForm" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Linked Seminar</label>
+          <select id="planSeminarSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+            <option value="GENERAL">General / Cluster-Wide</option>
+          </select>
+        </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Focus Area</label>
           <input type="text" id="planArea" required placeholder="e.g. Board Exam Remedial Classes / Smart Lab Usage"
@@ -1619,6 +1783,7 @@
       classTests: [],
       syllabus: [],
       photos: [],
+      greyAreas: [],
       analytics: { summary: {}, userStats: [], recentLogs: [] },
       messages: [],
       directory: [],
@@ -1994,6 +2159,7 @@
       state.classTests = data.classTests || [];
       state.syllabus = data.syllabus || [];
       state.photos = data.photos || [];
+      state.greyAreas = data.greyAreas || [];
       state.messages = data.messages || [];
       state.directory = data.directory || [];
       state.plans = data.plans || [];
@@ -2008,9 +2174,21 @@
       // Populate Linked Seminar Dropdown in Presentation Modal
       const presSemSel = document.getElementById('presSeminarSelect');
       const semOpts = state.seminars.map(s => `<option value="${esc(s.SeminarID)}">${esc(s.Title)} (${esc(formatDateRange(s.Date, s.EndDate))})</option>`).join('');
-      presSemSel.innerHTML = '<option value="GENERAL">General / Open Resource</option>' + semOpts;
+      presSemSel.innerHTML = semOpts + '<option value="GENERAL">General / Open Resource</option>';
       const photoSemSel = document.getElementById('photoSeminarSelect');
-      if (photoSemSel) photoSemSel.innerHTML = '<option value="GENERAL">General Seminar Moment</option>' + semOpts;
+      if (photoSemSel) photoSemSel.innerHTML = semOpts + '<option value="GENERAL">General Seminar Moment</option>';
+      const planSemSel = document.getElementById('planSeminarSelect');
+      if (planSemSel) planSemSel.innerHTML = semOpts + '<option value="GENERAL">General / Cluster-Wide</option>';
+      const greySemSel = document.getElementById('greySeminarSelect');
+      if (greySemSel) greySemSel.innerHTML = semOpts + '<option value="GENERAL">General / Open</option>';
+
+      ['presSeminarFilter', 'photoSeminarFilter', 'planSeminarFilter', 'greySeminarFilter'].forEach(fid => {
+        const el = document.getElementById(fid);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = '<option value="">All Seminars</option>' + semOpts + '<option value="GENERAL">General / Unlinked</option>';
+        if (prev) el.value = prev;
+      });
 
       // Populate Subject Filter
       const subjects = [...new Set(state.presentations.map(p => p.Subject).filter(Boolean))].sort();
@@ -2026,6 +2204,7 @@
       renderClassTests();
       renderSyllabus();
       renderPhotos();
+      renderGreyAreas();
       renderChat();
       renderPlans();
       detectUpdatesAndNotify(data);
@@ -2051,6 +2230,12 @@
       document.getElementById('statPlans').textContent = `${donePlans}/${state.plans.length}`;
       const openQ = state.discussions.filter(d => d.Status !== 'Resolved').length;
       document.getElementById('statQueries').textContent = openQ;
+    }
+
+    function getSeminarLabel(semId) {
+      if (!semId || semId === 'GENERAL') return 'General';
+      const found = (state.seminars || []).find(s => s.SeminarID === semId);
+      return found ? `${found.Title} (${formatDateRange(found.Date, found.EndDate)})` : semId;
     }
 
     function renderSeminars() {
@@ -2096,6 +2281,7 @@
           <div class="text-[11px] text-slate-400 flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
             <span class="truncate">Logged by ${esc(s.CreatedBy)}</span>
             <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-open-sem-materials="${esc(s.SeminarID)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition"><i data-lucide="folder-open" class="w-3.5 h-3.5"></i><span>Materials</span></button>
               ${s.FileURL ? `<a href="${esc(s.FileURL)}" target="_blank" rel="noopener noreferrer" data-track-open="Seminar PDF: ${esc(s.Title)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold transition"><i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>Open ${esc(s.FileType || 'PDF')}</span></a>` : ''}
               <span class="font-mono">${esc(s.SessionYear)}</span>
             </div>
@@ -2111,7 +2297,7 @@
       if (itemType === 'syllabus') return state.user.role === 'Coordinator';
       const myEmail = String(state.user.email || '').toLowerCase();
       const myName = String(state.user.name || '').trim().toLowerCase();
-      const emails = [item.UploadedByEmail, item.CreatedByEmail, item.UploadedBy, item.AuthorEmail].filter(Boolean).map(v => String(v).trim().toLowerCase());
+      const emails = [item.UploadedByEmail, item.CreatedByEmail, item.SubmittedByEmail, item.UploadedBy, item.AuthorEmail].filter(Boolean).map(v => String(v).trim().toLowerCase());
       if (emails.includes(myEmail)) return true;
       const names = [item.UploadedBy, item.Presenter].filter(Boolean).map(v => String(v).trim().toLowerCase());
       return names.includes(myName);
@@ -2120,10 +2306,12 @@
     function renderPresentations() {
       const q = (document.getElementById('presSearch').value || '').toLowerCase();
       const sub = document.getElementById('presSubjectFilter').value;
+      const sem = (document.getElementById('presSeminarFilter') || {}).value || '';
       const list = state.presentations.filter(p => {
         const matchQ = (p.Topic + ' ' + p.Presenter + ' ' + p.School + ' ' + p.Summary).toLowerCase().includes(q);
         const matchSub = !sub || p.Subject === sub;
-        return matchQ && matchSub;
+        const matchSem = !sem || (p.SeminarID || 'GENERAL') === sem;
+        return matchQ && matchSub && matchSem;
       });
 
       const container = document.getElementById('presentationsList');
@@ -2142,7 +2330,8 @@
                 ${canModifyItem(p, 'presentation') ? `<button type="button" data-edit-type="presentation" data-edit-id="${esc(p.PresID)}" class="text-slate-400 hover:text-indigo-600 p-1" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-delete-type="presentation" data-delete-id="${esc(p.PresID)}" class="text-slate-400 hover:text-rose-600 p-1" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
               </div>
             </div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-3 leading-snug">${esc(p.Topic)}</h3>
+            <p class="text-[11px] font-semibold text-blue-700 mt-2.5 flex items-center gap-1 truncate"><i data-lucide="calendar" class="w-3 h-3 shrink-0"></i><span class="truncate">${esc(getSeminarLabel(p.SeminarID))}</span></p>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-1 leading-snug">${esc(p.Topic)}</h3>
             <p class="text-xs text-slate-600 mt-2 leading-relaxed">${esc(p.Summary || 'No summary provided.')}</p>
           </div>
           <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
@@ -2474,6 +2663,7 @@
       addFeed(data.questionPapers, 'PaperID', 'papers', 'New Question Paper', x => `Class ${x.ClassName}: ${x.Title}`, x => x.UploadedByEmail || x.UploadedBy);
       addFeed(data.classTests, 'TestID', 'tests', 'New Class Test', x => `Class ${x.ClassName}: ${x.Title}`, x => x.UploadedByEmail || x.UploadedBy);
       addFeed(data.syllabus, 'SyllabusID', 'syllabus', 'Syllabus Updated', x => `Class ${x.ClassName}: ${x.Title}`, x => x.UploadedByEmail || x.UploadedBy);
+      addFeed(data.greyAreas, 'GreyID', 'greyareas', 'Grey Area / Task', x => x.AssignedTeacherName ? `${x.Topic} (Assigned: ${x.AssignedTeacherName})` : x.Topic, x => x.SubmittedByEmail || x.SubmittedBy);
       addFeed(data.plans, 'PlanID', 'plans', 'Improvement Plan', x => x.Area, x => x.UpdatedBy);
       addFeed(data.discussions, 'PostID', 'discussions', 'New Q&A / Query', x => x.Title, x => x.AuthorEmail || x.Author);
 
@@ -2562,9 +2752,12 @@
 
     function renderPhotos() {
       const q = (document.getElementById('photoSearch').value || '').toLowerCase();
-      const list = (state.photos || []).filter(p =>
-        (p.Caption + ' ' + p.UploadedBy + ' ' + p.School + ' ' + (p.EventDate || '')).toLowerCase().includes(q)
-      );
+      const sem = (document.getElementById('photoSeminarFilter') || {}).value || '';
+      const list = (state.photos || []).filter(p => {
+        const matchQ = (p.Caption + ' ' + p.UploadedBy + ' ' + p.School + ' ' + (p.EventDate || '')).toLowerCase().includes(q);
+        const matchSem = !sem || (p.SeminarID || 'GENERAL') === sem;
+        return matchQ && matchSem;
+      });
       const grid = document.getElementById('photosGrid');
       if (!grid) return;
       if (!list.length) {
@@ -2582,7 +2775,8 @@
                 <h3 class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${esc(p.Caption)}</h3>
                 ${canModifyItem(p, 'photo') ? `<div class="flex items-center shrink-0"><button type="button" data-edit-type="photo" data-edit-id="${esc(p.PhotoID)}" class="text-slate-400 hover:text-pink-600 p-1" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-delete-type="photo" data-delete-id="${esc(p.PhotoID)}" class="text-slate-400 hover:text-rose-600 p-1" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>` : ''}
               </div>
-              <p class="text-[11px] text-slate-500 mt-1">${esc(p.EventDate || '')}</p>
+              <p class="text-[11px] font-semibold text-pink-700 mt-1 truncate">${esc(getSeminarLabel(p.SeminarID))}</p>
+              <p class="text-[11px] text-slate-500">${esc(formatDisplayDate(p.EventDate))}</p>
             </div>
             <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 truncate">
               By <span class="font-semibold text-slate-700">${esc(p.UploadedBy)}</span> · ${esc(p.School)}
@@ -2781,9 +2975,93 @@
       lucide.createIcons();
     }
 
+    function renderGreyAreas() {
+      const sem = (document.getElementById('greySeminarFilter') || {}).value || '';
+      const cls = (document.getElementById('greyClassFilter') || {}).value || '';
+      const st = (document.getElementById('greyStatusFilter') || {}).value || '';
+      const myEmail = state.user ? String(state.user.email || '').toLowerCase() : '';
+      const isCoordOrAdmin = state.user && (state.user.role === 'Admin' || state.user.role === 'Coordinator');
+
+      const list = (state.greyAreas || []).filter(g => {
+        const matchSem = !sem || (g.SeminarID || 'GENERAL') === sem;
+        const matchCls = !cls || String(g.ClassName) === String(cls);
+        const matchSt = !st || (st === 'MY_TASKS' ? String(g.AssignedTeacherEmail || '').toLowerCase() === myEmail : g.TaskStatus === st);
+        return matchSem && matchCls && matchSt;
+      });
+
+      const container = document.getElementById('greyAreasList');
+      if (!container) return;
+      if (!list.length) {
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No grey areas found for this filter. Click "Add Grey Area" to log a challenging topic.</div>`;
+        return;
+      }
+
+      const stBadge = {
+        Unassigned: 'bg-slate-100 text-slate-700',
+        Assigned: 'bg-blue-100 text-blue-800',
+        'In Progress': 'bg-amber-100 text-amber-800',
+        Presented: 'bg-emerald-100 text-emerald-800'
+      };
+
+      container.innerHTML = list.map(g => {
+        const isAssignee = String(g.AssignedTeacherEmail || '').toLowerCase() === myEmail && myEmail !== '';
+        return `
+          <article class="bg-white rounded-2xl border ${isAssignee ? 'border-blue-400 ring-1 ring-blue-500/20' : 'border-slate-200'} shadow-sm p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${stBadge[g.TaskStatus] || stBadge.Unassigned}">${esc(g.TaskStatus || 'Unassigned')}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-50 text-orange-800">${g.ClassName === 'All' ? 'All Classes' : 'Class ' + esc(g.ClassName)} · ${esc(g.Subject)}</span>
+                  ${isAssignee ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-600 text-white">Assigned to You</span>' : ''}
+                </div>
+                <div class="flex items-center gap-1">
+                  ${canModifyItem(g, 'greyArea') ? `<button type="button" data-edit-type="greyArea" data-edit-id="${esc(g.GreyID)}" class="text-slate-400 hover:text-orange-600 p-1" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" data-delete-type="greyArea" data-delete-id="${esc(g.GreyID)}" class="text-slate-400 hover:text-rose-600 p-1" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                </div>
+              </div>
+
+              <p class="text-[11px] font-semibold text-blue-700 mt-2.5 flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> ${esc(getSeminarLabel(g.SeminarID))}</p>
+              <h3 class="text-base font-bold text-slate-900 mt-1">${esc(g.Topic)}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed whitespace-pre-line">${esc(g.ChallengeDescription)}</p>
+              <p class="text-[11px] text-slate-400 mt-2">Raised by ${esc(g.SubmittedBy)} · ${esc(g.School)}</p>
+
+              ${g.AssignedTeacherName ? `
+                <div class="mt-3 p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-xs space-y-1">
+                  <div class="font-bold text-blue-950 flex items-center gap-1.5">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5 text-blue-700"></i>
+                    Assigned Presenter: ${esc(g.AssignedTeacherName)}
+                  </div>
+                  ${g.TargetSeminar ? `<div class="text-blue-800">Next Seminar Target: <span class="font-semibold">${esc(g.TargetSeminar)}</span></div>` : ''}
+                  ${g.CoordinatorNotes ? `<div class="text-slate-700 italic">Note: ${esc(g.CoordinatorNotes)}</div>` : ''}
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              ${(isAssignee || isCoordOrAdmin) && g.AssignedTeacherName ? `
+                <select data-grey-status="${esc(g.GreyID)}" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                  <option value="Assigned" ${g.TaskStatus === 'Assigned' ? 'selected' : ''}>Assigned</option>
+                  <option value="In Progress" ${g.TaskStatus === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                  <option value="Presented" ${g.TaskStatus === 'Presented' ? 'selected' : ''}>Presented</option>
+                </select>
+              ` : '<span class="text-[11px] text-slate-400">Awaiting Coordinator assignment</span>'}
+
+              ${isCoordOrAdmin ? `
+                <button type="button" data-assign-grey="${esc(g.GreyID)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold transition">
+                  <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                  <span>${g.AssignedTeacherName ? 'Reassign Task' : 'Assign to Teacher'}</span>
+                </button>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
     function renderPlans() {
       const statusFilter = document.getElementById('planStatusFilter').value;
-      const list = state.plans.filter(p => !statusFilter || p.Status === statusFilter);
+      const semFilter = (document.getElementById('planSeminarFilter') || {}).value || '';
+      const list = state.plans.filter(p => (!statusFilter || p.Status === statusFilter) && (!semFilter || (p.SeminarID || 'GENERAL') === semFilter));
       const container = document.getElementById('plansList');
       if (!list.length) {
         container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No improvement plans found for this session.</div>`;
@@ -2805,6 +3083,7 @@
             </div>
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${esc(p.ActionPlan)}</p>
             <div class="flex flex-wrap items-center gap-4 text-[11px] text-slate-500 pt-1">
+              <span class="inline-flex items-center gap-1 text-blue-700 font-semibold"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${esc(getSeminarLabel(p.SeminarID))}</span>
               <span class="inline-flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5"></i> ${esc(p.AssignedTo)}</span>
               <span class="inline-flex items-center gap-1"><i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i> Target: ${esc(p.TargetDate || 'TBD')}</span>
             </div>
@@ -3104,6 +3383,74 @@
       document.getElementById('syllabusSearch').addEventListener('input', renderSyllabus);
       document.getElementById('syllabusClassFilter').addEventListener('change', renderSyllabus);
       document.getElementById('photoSearch').addEventListener('input', renderPhotos);
+      document.getElementById('presSeminarFilter').addEventListener('change', renderPresentations);
+      document.getElementById('photoSeminarFilter').addEventListener('change', renderPhotos);
+      document.getElementById('planSeminarFilter').addEventListener('change', renderPlans);
+      document.getElementById('greySeminarFilter').addEventListener('change', renderGreyAreas);
+      document.getElementById('greyClassFilter').addEventListener('change', renderGreyAreas);
+      document.getElementById('greyStatusFilter').addEventListener('change', renderGreyAreas);
+
+      document.getElementById('openGreyModalBtn').addEventListener('click', () => {
+        document.getElementById('greyForm').reset();
+        document.getElementById('greyEditId').value = '';
+        document.getElementById('greyModalTitle').textContent = 'Submit Grey Area (Challenging Topic)';
+        document.getElementById('saveGreyBtn').textContent = 'Submit Grey Area';
+        document.getElementById('greySubject').value = state.user.subject || 'Science';
+        const curSem = document.getElementById('greySeminarFilter').value;
+        if (curSem) document.getElementById('greySeminarSelect').value = curSem;
+        openModal('greyModal');
+      });
+
+      document.getElementById('greyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('saveGreyBtn');
+        const editId = document.getElementById('greyEditId').value;
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        try {
+          const payload = {
+            sessionYear: state.activeSession,
+            seminarId: document.getElementById('greySeminarSelect').value,
+            className: document.getElementById('greyClass').value,
+            subject: document.getElementById('greySubject').value.trim(),
+            topic: document.getElementById('greyTopic').value.trim(),
+            challenge: document.getElementById('greyChallenge').value.trim()
+          };
+          const res = editId
+            ? await apiCall('editItem', { itemType: 'greyArea', itemId: editId, ...payload })
+            : await apiCall('addGreyArea', payload);
+          if (!res.ok) { showToast(res.error, 'error'); return; }
+          showToast(res.message, 'success');
+          e.target.reset();
+          closeModal('greyModal');
+          await loadSessionData(state.activeSession, false);
+        } catch (err) { showToast(err.message, 'error'); }
+        finally { btn.disabled = false; btn.textContent = editId ? 'Save Changes' : 'Submit Grey Area'; }
+      });
+
+      document.getElementById('assignGreyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('saveAssignGreyBtn');
+        btn.disabled = true;
+        btn.textContent = 'Assigning...';
+        try {
+          const sel = document.getElementById('assignTeacherSelect');
+          const opt = sel.options[sel.selectedIndex];
+          const res = await apiCall('assignGreyArea', {
+            greyId: document.getElementById('assignGreyId').value,
+            assignedEmail: sel.value,
+            assignedName: opt ? (opt.dataset.name || opt.textContent) : '',
+            targetSeminar: document.getElementById('assignTargetSeminar').value.trim(),
+            status: document.getElementById('assignTaskStatus').value,
+            coordinatorNotes: document.getElementById('assignNotes').value.trim()
+          });
+          if (!res.ok) { showToast(res.error, 'error'); return; }
+          showToast(res.message, 'success');
+          closeModal('assignGreyModal');
+          await loadSessionData(state.activeSession, false);
+        } catch (err) { showToast(err.message, 'error'); }
+        finally { btn.disabled = false; btn.textContent = 'Assign Task'; }
+      });
       document.getElementById('anaSearchInput').addEventListener('input', renderAnalyticsLogs);
       document.getElementById('anaActionFilter').addEventListener('change', renderAnalyticsLogs);
       document.getElementById('refreshActivityBtn').addEventListener('click', loadSuperAdminAnalytics);
@@ -3645,6 +3992,7 @@
         try {
           const res = await apiCall('addPlan', {
             sessionYear: state.activeSession,
+            seminarId: document.getElementById('planSeminarSelect').value,
             area: document.getElementById('planArea').value,
             actionPlan: document.getElementById('planAction').value,
             assignedTo: document.getElementById('planAssigned').value,
@@ -3708,6 +4056,15 @@
 
       // Delegated Dynamic Events (Plan Status, Replies, Resolve, Admin Role/Status, Delete)
       document.addEventListener('change', async (e) => {
+        if (e.target.matches('[data-grey-status]')) {
+          const greyId = e.target.dataset.greyStatus;
+          const status = e.target.value;
+          const res = await apiCall('updateGreyStatus', { greyId, status });
+          if (res.ok) {
+            showToast(res.message, 'success');
+            await loadSessionData(state.activeSession, false);
+          } else showToast(res.error, 'error');
+        }
         if (e.target.matches('[data-plan-status]')) {
           const planId = e.target.dataset.planStatus;
           const status = e.target.value;
@@ -3847,6 +4204,43 @@
           return;
         }
 
+        const openMatBtn = e.target.closest('[data-open-sem-materials]');
+        if (openMatBtn) {
+          const sid = openMatBtn.dataset.openSemMaterials;
+          const pSel = document.getElementById('presSeminarFilter');
+          if (pSel) pSel.value = sid;
+          const phSel = document.getElementById('photoSeminarFilter');
+          if (phSel) phSel.value = sid;
+          const plSel = document.getElementById('planSeminarFilter');
+          if (plSel) plSel.value = sid;
+          const grSel = document.getElementById('greySeminarFilter');
+          if (grSel) grSel.value = sid;
+          renderPresentations();
+          renderPhotos();
+          renderPlans();
+          renderGreyAreas();
+          switchPortalTab('presentations');
+          showToast('Showing materials for selected seminar.', 'info');
+          return;
+        }
+
+        const assignBtn = e.target.closest('[data-assign-grey]');
+        if (assignBtn) {
+          const g = (state.greyAreas || []).find(x => x.GreyID === assignBtn.dataset.assignGrey);
+          if (g) {
+            document.getElementById('assignGreyId').value = g.GreyID;
+            document.getElementById('assignGreyTopicPreview').textContent = `${g.Topic} (Class ${g.ClassName} · ${g.Subject})`;
+            const sel = document.getElementById('assignTeacherSelect');
+            sel.innerHTML = '<option value="">-- Select Approved Teacher --</option>' +
+              (state.directory || []).map(u => `<option value="${esc(u.email)}" data-name="${esc(u.name)}" ${String(u.email).toLowerCase() === String(g.AssignedTeacherEmail || '').toLowerCase() ? 'selected' : ''}>${esc(u.name)} (${esc(u.school || u.role)})</option>`).join('');
+            document.getElementById('assignTargetSeminar').value = g.TargetSeminar || '';
+            document.getElementById('assignTaskStatus').value = g.TaskStatus && g.TaskStatus !== 'Unassigned' ? g.TaskStatus : 'Assigned';
+            document.getElementById('assignNotes').value = g.CoordinatorNotes || '';
+            openModal('assignGreyModal');
+          }
+          return;
+        }
+
         const editBtn = e.target.closest('[data-edit-id]');
         if (editBtn) {
           openEditModal(editBtn.dataset.editType, editBtn.dataset.editId);
@@ -3948,6 +4342,19 @@
         document.getElementById('testNotes').value = item.Notes || '';
         document.getElementById('testLinkInput').value = item.FileURL || '';
         openModal('testModal');
+      } else if (itemType === 'greyArea') {
+        const item = (state.greyAreas || []).find(x => x.GreyID === itemId);
+        if (!item) return;
+        document.getElementById('greyForm').reset();
+        document.getElementById('greyEditId').value = item.GreyID;
+        document.getElementById('greyModalTitle').textContent = 'Edit Grey Area';
+        document.getElementById('saveGreyBtn').textContent = 'Save Changes';
+        document.getElementById('greySeminarSelect').value = item.SeminarID || 'GENERAL';
+        document.getElementById('greyClass').value = item.ClassName || 'All';
+        document.getElementById('greySubject').value = item.Subject || '';
+        document.getElementById('greyTopic').value = item.Topic || '';
+        document.getElementById('greyChallenge').value = item.ChallengeDescription || '';
+        openModal('greyModal');
       } else if (itemType === 'photo') {
         const item = (state.photos || []).find(x => x.PhotoID === itemId);
         if (!item) return;
